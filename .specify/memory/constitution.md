@@ -1,68 +1,146 @@
-# Software de Gestión Nocturna — Proyecto Constitution
+# Constitución del Proyecto — NightShift Software
 
-## Prefacio & Propósito
-Este documento define las reglas de gobierno, principios arquitectónicos y estándares no negociables del proyecto desarrollado por **NightShift Software** para nuestro cliente **Grupo Velvet Nights S.L.**
+**Cliente:** Grupo Velvet Nights S.L.
+**Versión:** 0.0.1
+**Fecha de ratificación:** 2026-09-30
+**Última modificación:** 2026-09-30
 
-Todas las especificaciones, tareas, planes de desarrollo y decisiones de código deberán alinearse estrictamente con esta Constitución. Ninguna presión de entrega o requisito funcional justificará la violación de estos principios.
-
----
-
-## 1. Principios de Misión Crítica y Rendimiento Operativo
-
-### 1.1. Tolerancia Cero al Downtime y Resiliencia en Alta Concurrencia
-Dado el contexto de máxima concurrencia en los accesos de los locales del Grupo Velvet Nights S.L. (especialmente en franjas pico):
-* El sistema debe absorber picos masivos de peticiones simultáneas sin degradación del servicio.
-* **Resiliencia local:** El escaneo y validación en puerta **debe funcionar offline-first** o con caché local resiliente. Una caída de red celular o Wi-Fi jamás detendrá la entrada de asistentes ni el registro de accesos.
-
-### 1.2. Latencia Ultra Baja en Puerta
-* La lectura y validación de entradas mediante escáner QR en puerta debe procesarse e indicar resultado en **< 300 ms**.
-* Cualquier arquitectura, llamada a red o procesamiento bloqueante que ralentice el flujo de acceso y genere colas será automáticamente rechazado.
+Esta constitución es la norma superior y estable del proyecto. Define los principios no negociables que deben respetarse en todas las especificaciones, planes, tareas e implementaciones. No describe qué funcionalidades se construyen ni cómo se implementan: establece los principios de gobierno y las directrices de desarrollo de NightShift Software.
 
 ---
 
-## 2. Los Tres Pilares Operativos (Trazabilidad y Sincronización)
+## 1. Core Principles
 
-Toda funcionalidad del sistema debe dar servicio y mantener conectados de forma simultánea a los tres actores clave:
+### 1.1 Especificación y trazabilidad
 
-### 2.1. El Asistente (Compra Autónoma y Fluida)
-* **Autonomía total:** Proceso de compra y obtención de entrada 100% autoservicio, sin fricciones ni esperas en taquilla.
-* Los pases y entradas deben generarse e integrarse de forma inmediata en formato digital/Wallet para agilizar la llegada al local.
+Toda funcionalidad debe estar especificada antes de implementarse. Debe poder seguirse la relación:
 
-### 2.2. El Relaciones Públicas (Automatización de Comisiones)
-* **Atribución inmutable:** Generación de enlaces y códigos QR personalizados por RRPP.
-* **Cálculo automático e íntegro:** Las comisiones se calculan en tiempo real al validar el acceso en puerta. Se prohíbe cualquier flujo de liquidación manual o editable a posteriori sin registro de auditoría.
+**Necesidad → requisito → plan → tareas → código → pruebas**
 
-### 2.3. Personal de Puerta y Control de Aforo
-* **Sincronización al milisegundo:** Cada escaneo debe actualizar el aforo global exacto del local en tiempo real de forma centralizada.
-* **Integridad del límite legal:** El sistema bloqueará de forma autónoma la validación de nuevas entradas al alcanzar el 100% del aforo permitido, notificando inmediatamente a gerencia.
+- No se implementarán funcionalidades que no estén justificadas por una especificación aprobada.
+- Cada artefacto (historia, tarea, commit, prueba) debe referenciar el requisito u objetivo que lo origina.
+
+### 1.2 Disciplina de alcance del MVP
+
+El equipo se centra en las funcionalidades necesarias para un producto mínimo viable que conecte a los tres actores clave: asistente, relaciones públicas (RRPP) y personal de puerta.
+
+Toda ampliación de alcance deberá:
+
+- Estar justificada.
+- Ser priorizada.
+- Evaluar su impacto en plazo, coste y capacidad del equipo.
+- Quedar documentada como decisión humana.
+
+### 1.3 Calidad y comportamiento verificable
+
+Los requisitos deben ser claros, medibles y comprobables. Cada funcionalidad debe incluir:
+
+- Criterios de aceptación.
+- Tratamiento de errores.
+- Pruebas adecuadas (unitarias, de integración y, cuando aplique, de carga).
+- Cumplimiento de la Definition of Done.
+
+Una funcionalidad no se considera terminada únicamente porque el código funcione en condiciones ideales.
+
+### 1.4 Fiabilidad y consistencia bajo alta concurrencia
+
+El sistema debe mantener su corrección en los picos de máxima demanda propios de las puertas de los locales nocturnos.
+
+- El **aforo** debe ser consistente y sincronizado en tiempo real entre todos los puntos de control; una entrada no puede validarse dos veces ni contarse de forma errónea.
+- El **cálculo de comisiones** de RRPP debe ser determinista, auditable y reproducible a partir de las ventas registradas.
+- Las operaciones críticas (compra, validación de QR, atribución de comisión) deben ser idempotentes y tolerantes a reintentos y fallos parciales.
+- Los requisitos de rendimiento y concurrencia deben expresarse con cifras verificables mediante pruebas de carga.
+
+### 1.5 Seguridad, privacidad y datos sintéticos
+
+El proyecto utilizará exclusivamente datos ficticios o sintéticos. La solución deberá:
+
+- Evitar el uso de datos personales, bancarios o de pago reales.
+- Validar todas las entradas.
+- Proteger la información y las operaciones, incluyendo la autenticidad de los códigos QR y de los enlaces de RRPP frente a falsificación o reutilización.
+- Aplicar control de acceso por rol (asistente, RRPP, personal de puerta, administración).
+- Considerar la seguridad desde la especificación hasta las pruebas.
+
+### 1.6 Usabilidad y accesibilidad
+
+Las funcionalidades deben ser comprensibles, consistentes y fáciles de utilizar en su contexto real de uso.
+
+- El flujo de compra debe ser autónomo y sin esperas para el asistente.
+- La interfaz de puerta debe ser rápida, legible en condiciones de poca luz y utilizable con una sola mano.
+- Los mensajes de error deben ser claros y ofrecer una forma de continuar.
+- Los flujos principales deberán diseñarse teniendo en cuenta la accesibilidad y la diversidad de usuarios.
 
 ---
 
-## 3. Seguridad, Auditoría y Prevención de Fraude
+## 2. Development and Documentation Standards
 
-### 3.1. Protección de Datos y Privacidad (GDPR)
-* Recolección mínima de datos personales para la venta de entradas y acceso.
-* Tratamiento encriptado de la información de los asistentes y consentimiento explícito y revocable para comunicaciones comerciales.
+### 2.1 Responsabilidad de cada artefacto
 
-### 3.2. Auditoría Financiera e Inmutabilidad de Registros
-* Ni el personal de puerta, ni los RRPPs, ni la administración del Grupo Velvet Nights S.L. podrán modificar o eliminar registros históricos de entradas validadas o comisiones devengadas.
-* Cualquier anulación o rectificación requerirá una transacción inversa firmada con traza completa de auditoría (usuario, hora y motivo).
+| Artefacto | Responsabilidad |
+|---|---|
+| `mission.md` | Explica por qué existe el producto, para quién y qué valor aporta. |
+| `goals.md` | Define objetivos, métricas, alcance, exclusiones, supuestos y restricciones. |
+| `spec.md` | Explica **qué** se necesita y **por qué**. |
+| `plan.md` | Explica **cómo** se abordará técnicamente. |
+| `tasks.md` | Descompone el plan en trabajo concreto y ejecutable. |
+
+Se mantiene una separación estricta entre el qué/por qué (especificación) y el cómo (plan). Las especificaciones no prescriben tecnología; los planes no introducen requisitos nuevos.
+
+### 2.2 Documentación de decisiones
+
+- Las decisiones importantes se documentan en la Wiki del repositorio, con su justificación y alternativas descartadas.
+- Los artefactos deben mantener la trazabilidad entre ellos y actualizarse cuando cambien sus referencias.
+
+### 2.3 Control de versiones
+
+- Todo el trabajo se realiza en el repositorio Git del proyecto mediante ramas y *pull requests* revisadas por al menos un compañero.
+- Los mensajes de commit deben ser descriptivos y referenciar la historia o tarea asociada.
+
+### 2.4 Marco de trabajo ágil
+
+- Se trabaja con Scrum en iteraciones de **una semana**, con entregas incrementales revisables.
+- Se limita el trabajo en curso (WIP) para favorecer la finalización sobre el inicio de tareas.
+- Cada iteración debe producir un incremento estable y ejecutable.
 
 ---
 
-## 4. Estándares Técnicos y UX Operativa
+## 3. Quality Gates and Delivery Workflow
 
-### 4.1. Interfaces Operativas Ultrasimples
-* La interfaz para el personal de puerta debe estar diseñada para uso a una sola mano, en entornos de baja iluminación y alta velocidad.
-* Se requiere un máximo de **1 toque o interacción** tras el escaneo para resolver excepciones (descuentos, edad, incidencias).
+Antes de aprobar una especificación, un plan o una implementación, debe comprobarse que:
 
-### 4.2. Cobertura de Pruebas y Stress Testing
-* **100% de cobertura** en el motor de cálculo de comisiones de RRPP y el contador de aforo en tiempo real.
-* Pruebas de carga obligatorias antes de cada despliegue simularán un tráfico de validación equivalente a la capacidad máxima de todos los locales del Grupo Velvet Nights S.L. actuando en simultáneo.
+- Cumple los principios de esta constitución.
+- Respeta el alcance acordado en `goals.md`.
+- Mantiene la trazabilidad.
+- Define criterios verificables.
+- Considera calidad, pruebas, seguridad y accesibilidad.
+- No contiene decisiones importantes sin justificar.
+
+Comprobaciones adicionales antes de aceptar una implementación:
+
+- Las pruebas automatizadas pasan y cubren los criterios de aceptación.
+- Los escenarios críticos de concurrencia (compra simultánea, doble escaneo de QR, sincronización de aforo, atribución de comisiones) han sido verificados.
+- No existen defectos bloqueantes abiertos.
+- La documentación necesaria para instalar y ejecutar el incremento está actualizada.
+- Se ha realizado revisión por pares del código.
 
 ---
 
-## 5. Gobierno y Modificaciones
+## 4. Governance
 
-* **Inviolabilidad:** Este documento es la norma superior. Ninguna funcionalidad se dará por completada si vulnera alguno de los puntos aquí expuestos.
-* **Enmiendas:** Toda modificación a esta Constitución requerirá la aprobación unánime de la dirección técnica de **NightShift Software** y los responsables de operaciones del **Grupo Velvet Nights S.L.**
+- La constitución tiene prioridad sobre el resto de los documentos del proyecto.
+- Cualquier modificación deberá:
+  - Estar justificada.
+  - Ser aprobada explícitamente por el equipo.
+  - Registrar la fecha y la nueva versión.
+  - Indicar qué documentos o decisiones resultan afectados.
+- El versionado sigue el esquema semántico: **MAJOR** para cambios o eliminación de principios, **MINOR** para nuevos principios o secciones, **PATCH** para aclaraciones.
+- Las excepciones deberán ser explícitas, justificadas, aprobadas y, cuando sea posible, temporales, registrándose en la Wiki.
+- La constitución se revisará al cierre de cada hito del proyecto.
+
+---
+
+## Historial de versiones
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| 0.0.1 | 2026-09-30 | Versión inicial. |ón técnica de **NightShift Software** y los responsables de operaciones del **Grupo Velvet Nights S.L.**
