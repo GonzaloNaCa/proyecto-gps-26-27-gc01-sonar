@@ -1,6 +1,6 @@
 # EP-001 Control de Accesos y Aforo en Tiempo Real
 
-**Goals:** G-01 (Agilizar acceso), G-02 (Control de aforo legal)
+**Goals:** G-03 (Sincronización en Puerta)
 **Baseline:** requirements-v1-reviewed
 **Boundary:** Control digital mediante escaneo de dispositivos móviles. Queda excluida la integración con tornos físicos de la discoteca y la conexión con bases de datos policiales reales.
 
@@ -11,9 +11,11 @@ El personal de puerta puede validar las entradas rápidamente mediante un escán
 
 ### US-001 Escanear entrada con código QR
 > Como personal de puerta (portero), quiero escanear el código QR de la entrada del cliente desde mi dispositivo móvil, para validar su acceso de forma inmediata y sin esperas.
+**User story (As a / I want / so that):** As a door staff member, I want to scan a synthetic ticket QR, so that I can admit valid attendees and prevent duplicate entry.
 
 **Priority:** Must
 **Estimate:** 6 h-p
+**Priority rationale:** Valor: habilita el control de acceso y la actualización fiable del aforo (G-03). Riesgo: un QR reutilizado o una validación inconsistente comprometería la operación de puerta. Dependencias: requiere el contrato de QR emitido por US-007; es base funcional de US-002 y US-003.
 **Uncertainty:** Low
 **Predecessors:** Ninguna
 **Initial plan:** IT-001
@@ -22,17 +24,49 @@ El personal de puerta puede validar las entradas rápidamente mediante un escán
 **US-001-AC-01:** El sistema debe utilizar la cámara del dispositivo para leer un código QR válido en menos de 2 segundos.
 **US-001-AC-02:** Si el QR es válido y no ha sido utilizado, la pantalla debe mostrar un mensaje en verde ("Acceso Permitido") y registrar la hora de entrada.
 **US-001-AC-03:** Si el QR ya ha sido escaneado previamente, el sistema debe mostrar una alerta en rojo ("Entrada Duplicada") y bloquear el acceso.
-**US-001-AC-04:** El sistema debe permitir escanear sin conexión a internet de forma temporal y sincronizarse cuando recupere la red.
+**US-001-AC-04:** Sin conexión, el sistema debe registrar localmente el intento como pendiente y no mostrar "Acceso Permitido" hasta confirmar su unicidad al recuperar la conexión.
+**US-001-AC-05:** Si varios dispositivos sincronizan intentos para el mismo QR, el sistema debe confirmar como máximo una entrada y mostrar "Entrada Duplicada" a los intentos restantes.
+**US-001-AC-06:** Si el QR es ilegible, desconocido o alterado, el sistema debe denegar el acceso y mostrar un mensaje recuperable sin registrar una entrada.
 
 #### Verification and constraints
 El escaneo debe probarse con una base de datos de 50 QRs ficticios (datos sintéticos) para simular alta concurrencia. La interfaz debe ser accesible y tener alto contraste para entornos oscuros (condición de luz de la discoteca).
 
+#### Need and objective
+**Need:** El personal de puerta necesita distinguir una entrada válida de una ya utilizada sin contar dos veces a la misma persona.
+**Objective:** Contribuir a G-03 con una validación de acceso sincronizada y trazable.
+
+#### Business rules
+- Un QR de entrada confirmado solo puede generar una entrada válida una vez.
+- La hora registrada corresponde al momento en que el sistema confirma la validación; un intento offline permanece pendiente hasta resolver su unicidad.
+- Los reintentos del mismo intento no deben producir entradas adicionales.
+
+#### Constraints
+- Se usa escaneo simulado desde dispositivo móvil; no se requiere hardware físico.
+- Sólo se usan entradas y datos sintéticos. El QR no debe exponer datos personales.
+
+#### Non-functional requirements
+- La lectura del QR válido debe cumplir el límite observable de 2 segundos de AC-01.
+- La validación debe ser idempotente y proteger contra falsificación y reutilización, incluso con reintentos y sincronización concurrente.
+- La interfaz debe ofrecer alto contraste y operación accesible en condiciones de poca luz.
+- El nivel de carga concurrente para certificar rendimiento queda pendiente de acuerdo del equipo; 50 registros de prueba no definen por sí solos una carga concurrente.
+
+#### Edge cases
+- Dos dispositivos validan simultáneamente el mismo QR: como máximo uno obtiene confirmación; el otro recibe rechazo de duplicado.
+- El dispositivo queda offline antes de recibir respuesta: muestra estado pendiente, no permiso definitivo.
+- El QR es ilegible, desconocido o alterado: no concede acceso y presenta un mensaje recuperable.
+
+#### Dependencies and assumptions
+- Dependencia de contrato: US-007 genera el QR de entrada que esta historia valida. La dependencia funcional no cambia por sí sola la secuencia de iteración existente.
+- Supuesto: cada entrada sintética tiene una referencia única que permite reconocer reintentos.
+
 
 ### US-002 Visualizar contador de aforo en tiempo real
 > Como gerente de sala, quiero visualizar un contador dinámico con las personas que hay dentro del local, para asegurar que no superamos el aforo máximo legal permitido.
+**User story (As a / I want / so that):** As a venue manager, I want to see synchronized occupancy, so that I can keep attendance within the configured capacity.
 
 **Priority:** Must
 **Estimate:** 5 h-p
+**Priority rationale:** Valor: permite al responsable actuar sobre el aforo, resultado central de G-03. Riesgo: datos desactualizados o admisiones concurrentes pueden superar el límite configurado. Dependencias: consume validaciones de US-001 y salidas de US-003.
 **Uncertainty:** Low
 **Predecessors:** US-001 (Depende de los accesos validados)
 **Initial plan:** IT-001
@@ -41,9 +75,37 @@ El escaneo debe probarse con una base de datos de 50 QRs ficticios (datos sinté
 **US-002-AC-01:** El panel principal debe mostrar el número total de asistentes restando automáticamente las salidas registradas de las entradas validadas.
 **US-002-AC-02:** Cuando el aforo alcance el 90% de su capacidad legal máxima, el contador debe parpadear en color naranja.
 **US-002-AC-03:** Cuando se alcance el 100% de ocupación, el sistema debe bloquear temporalmente nuevos escaneos de entrada (US-001) y emitir una alerta sonora.
+**US-002-AC-04:** Si la actualización de aforo no está disponible o está desactualizada, el panel debe indicar que el dato no está confirmado y no presentar el valor como sincronizado.
+**US-002-AC-05:** Ante entradas concurrentes próximas al límite, el sistema debe confirmar sólo las que no excedan la capacidad configurada; las restantes reciben rechazo por aforo completo.
 
 #### Verification and constraints
 El contador debe actualizarse con una latencia inferior a 1 segundo al recibir el aviso de la base de datos.
+
+#### Need and objective
+**Need:** La gerencia necesita una ocupación actual fiable para evitar superar la capacidad configurada.
+**Objective:** Contribuir a G-03 mostrando los cambios de entrada y salida de forma sincronizada.
+
+#### Business rules
+- Ocupación actual = entradas confirmadas - salidas confirmadas; el valor inicial y la capacidad máxima deben provenir de configuración aprobada.
+- El umbral naranja es el 90% de la capacidad configurada; al alcanzar el 100%, no se confirma una nueva entrada.
+- Una salida repetida o no asociada a una persona dentro no puede reducir el aforo por debajo de cero.
+
+#### Constraints
+- No se inventa ni se codifica un límite legal: la capacidad máxima debe ser suministrada por una fuente autorizada del entorno ficticio.
+- La solución y las pruebas usan datos sintéticos.
+
+#### Non-functional requirements
+- La actualización debe cumplir la latencia inferior a 1 segundo indicada en verificación, medida desde la notificación recibida.
+- El valor y el bloqueo deben permanecer consistentes ante actualizaciones concurrentes; una lectura obsoleta debe ser identificable.
+
+#### Edge cases
+- Dos escaneos simultáneos intentan ocupar la última plaza: sólo se confirma el que mantiene la ocupación dentro del límite.
+- La fuente de datos deja de responder: se conserva el último valor con indicador de desactualización y no se simula sincronización.
+- Se registra una salida cuando la ocupación es cero: el contador no pasa a negativo y la acción informa que no se aplicó.
+
+#### Dependencies and assumptions
+- Depende funcionalmente de las entradas confirmadas de US-001 y las salidas confirmadas de US-003.
+- Supuesto: la capacidad máxima y el aforo inicial están configurados antes de iniciar la sesión.
 
 
 ### US-003 Registrar salida manual de un cliente
@@ -51,6 +113,7 @@ El contador debe actualizarse con una latencia inferior a 1 segundo al recibir e
 
 **Priority:** Must
 **Estimate:** 3 h-p
+**Priority rationale:** Valor: mantiene correcto el aforo cuando una persona abandona el local. Riesgo: omitir o duplicar salidas produce discrepancias operativas. Dependencias: requiere el contador compartido de US-002 y actualiza ese mismo dato.
 **Uncertainty:** Low
 **Predecessors:** US-002
 **Initial plan:** IT-001
@@ -69,6 +132,7 @@ El botón de salida debe tener una ubicación y un color (ej. gris o azul) que e
 
 **Priority:** Should
 **Estimate:** 4 h-p
+**Priority rationale:** Valor: aporta una respuesta operativa ante incidentes, pero no sustituye el recorrido normal de validación. Riesgo: un bloqueo accidental interrumpe accesos; por eso requiere confirmación y autorización. Dependencias: coordina el estado de US-001 y el panel de US-002.
 **Uncertainty:** Medium
 **Predecessors:** US-001, US-002
 **Initial plan:** IT-002
@@ -87,6 +151,7 @@ El bloqueo debe propagarse y hacerse efectivo en todos los dispositivos conectad
 
 **Priority:** Could
 **Estimate:** 6 h-p
+**Priority rationale:** Valor: facilita análisis posterior, sin ser necesario para validar entradas o mantener aforo. Riesgo: una consulta costosa podría degradar US-002. Dependencias: necesita datos de US-001; se prioriza después del contador en tiempo real.
 **Uncertainty:** High
 **Predecessors:** US-001
 **Initial plan:** IT-003
