@@ -31,27 +31,18 @@ Toda ampliación de alcance deberá:
 - Evaluar su impacto en plazo, coste y capacidad del equipo.
 - Quedar documentada como decisión humana.
 
-### 1.3 Calidad y comportamiento verificable
+### 1.3 Calidad, comportamiento verificable y alta concurrencia
 
-Los requisitos deben ser claros, medibles y comprobables. Cada funcionalidad debe incluir:
+Los requisitos deben ser claros, medibles y comprobables. El sistema debe mantener su corrección en los picos de máxima demanda propios de las puertas de los locales nocturnos. Cada funcionalidad debe incluir:
 
-- Criterios de aceptación.
-- Tratamiento de errores.
-- Pruebas adecuadas (unitarias, de integración y, cuando aplique, de carga).
-- Cumplimiento de la Definition of Done.
+- Criterios de aceptación y tratamiento de errores.
+- Pruebas automatizadas (unitarias, de integración y carga) y cumplimiento de la Definition of Done.
+- Sincronización y consistencia: El aforo debe ser consistente en tiempo real, una entrada no puede validarse dos veces ni contarse de forma errónea.
+- Tolerancia a fallos: Las operaciones críticas (compra, validación, atribución de comisión) deben ser idempotentes, deterministas y tolerantes a reintentos.
 
 Una funcionalidad no se considera terminada únicamente porque el código funcione en condiciones ideales.
 
-### 1.4 Fiabilidad y consistencia bajo alta concurrencia
-
-El sistema debe mantener su corrección en los picos de máxima demanda propios de las puertas de los locales nocturnos.
-
-- El **aforo** debe ser consistente y sincronizado en tiempo real entre todos los puntos de control; una entrada no puede validarse dos veces ni contarse de forma errónea.
-- El **cálculo de comisiones** de RRPP debe ser determinista, auditable y reproducible a partir de las ventas registradas.
-- Las operaciones críticas (compra, validación de QR, atribución de comisión) deben ser idempotentes y tolerantes a reintentos y fallos parciales.
-- Los requisitos de rendimiento y concurrencia deben expresarse con cifras verificables mediante pruebas de carga.
-
-### 1.5 Seguridad, privacidad y datos sintéticos
+### 1.4 Seguridad, privacidad y datos sintéticos
 
 El proyecto utilizará exclusivamente datos ficticios o sintéticos. La solución deberá:
 
@@ -61,7 +52,7 @@ El proyecto utilizará exclusivamente datos ficticios o sintéticos. La solució
 - Aplicar control de acceso por rol (asistente, RRPP, personal de puerta, administración).
 - Considerar la seguridad desde la especificación hasta las pruebas.
 
-### 1.6 Usabilidad y accesibilidad
+### 1.5 Usabilidad y accesibilidad
 
 Las funcionalidades deben ser comprensibles, consistentes y fáciles de utilizar en su contexto real de uso.
 
