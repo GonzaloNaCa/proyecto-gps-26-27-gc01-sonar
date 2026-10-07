@@ -24,3 +24,13 @@ NightShift Software conecta a los tres actores en un ecosistema unificado. Frent
 
 ## Declaración de misión
 La misión de nuestro producto es hacer que el acceso al ocio nocturno sea fluido y autónomo para el cliente, proporcionando al Grupo Velvet Nights una herramienta estable y sincronizada para gestionar su aforo y auditar el rendimiento de sus promotores, sirviendo como base tangible para explorar un servicio digital directo.
+
+## Experiencia deseada
+Nuestra plataforma debe ofrecer una experiencia:
+*   **Centrada:** Orientada a la finalidad inmediata de cada usuario (el asistente quiere entrar, el PR quiere ver sus ventas, el personal de puerta quiere validar).
+*   **Clara:** Información, opciones y siguientes pasos comprensibles sin necesidad de formación previa.
+*   **Continua:** Cada paso del proceso de compra o validación se relaciona de manera coherente con el anterior.
+*   **Transparente:** El sistema informa claramente del resultado de las acciones (ej. "Entrada validada correctamente" o "Error: Entrada ya utilizada").
+*   **Recuperable:** Los errores corregibles ofrecen una forma clara de continuar.
+*   **Fiable:** La información mostrada (especialmente el aforo y las conversiones del PR) es consistente y está sincronizada en tiempo real.
+*   **Inclusiva:** Puede ser utilizada por personas con diferentes capacidades en entornos con condiciones adversas (ej. poca luz, ruido en el control de acceso).
