@@ -33,6 +33,12 @@ Quedan expresamente fuera del proyecto:
 *   **EX-02:** Pagos reales, liquidaciones económicas a los PRs, emisión de billetes comerciales y operaciones de reembolso reales.
 *   **EX-03:** La integración con dispositivos de hardware físicos (el escáner QR se simulará en la interfaz web).
 
+## Supuestos
+
+El desarrollo del proyecto asume que:
+*   **A-01:** Los usuarios objetivo (asistentes, RRPP y personal de puerta) disponen de un dispositivo móvil o navegador web funcional y conexión a internet para interactuar con la plataforma.
+*   **A-02:** Las pruebas de usabilidad y rendimiento se realizarán en un entorno controlado y sintético que simula un escenario real de venta y validación.
+
 ## Restricciones
 
 El proyecto debe respetar las siguientes condiciones:
