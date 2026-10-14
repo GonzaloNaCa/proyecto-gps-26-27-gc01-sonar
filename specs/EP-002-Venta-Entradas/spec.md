@@ -3,6 +3,7 @@
 **Goals:** G-01 (Autonomía del asistente), G-03 (Sincronización en Puerta)
 **Baseline:** requirements-v1-reviewed
 **Boundary:** Quedan expresamente excluidos los pagos reales, integraciones bancarias y facturación real. Solo se simulará el flujo de reserva con datos ficticios.
+**Iteration assignments:** The planning workbook is the sole source for iteration allocation; this specification defines requirements, estimates and dependencies only.
 
 ## Epic outcome
 El cliente puede explorar los eventos disponibles de la discoteca, seleccionar su entrada y completar una simulación de compra para obtener un código QR válido que le permita el acceso.
@@ -15,10 +16,10 @@ El cliente puede explorar los eventos disponibles de la discoteca, seleccionar s
 
 **Priority:** Must
 **Estimate:** 4 h-p
+**Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: permite iniciar el recorrido de compra autónoma de G-01. Riesgo: sin catálogo comprensible no se puede seleccionar una entrada. Dependencias: alimenta US-007; usa el catálogo ficticio ya previsto.
 **Uncertainty:** Low
 **Predecessors:** Ninguna
-**Initial plan:** IT-001
 
 #### Acceptance criteria
 **US-006-AC-01:** El sistema mostrará un listado de eventos ordenados cronológicamente por fecha más próxima.
@@ -62,10 +63,10 @@ Los eventos mostrados deben cargarse desde un catálogo de datos ficticios.
 
 **Priority:** Must
 **Estimate:** 7 h-p
+**Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: es el resultado esencial de compra autónoma de G-01 y produce la entrada que valida la puerta. Riesgo: errores de duplicación o emisión de QR inválidos bloquean el recorrido. Dependencias: requiere evento de US-006 y contrato QR consumido por US-001.
 **Uncertainty:** Medium
 **Predecessors:** US-006
-**Initial plan:** IT-002
 
 #### Acceptance criteria
 **US-007-AC-01:** El sistema permitirá elegir una identidad sintética del entorno de prueba y solicitará el tipo de entrada (General o VIP); no pedirá nombre, correo ni datos personales reales.
@@ -75,6 +76,8 @@ Los eventos mostrados deben cargarse desde un catálogo de datos ficticios.
 **US-007-AC-05:** Si la simulación falla, el sistema no emitirá un QR válido y mostrará un error con opción de reintento.
 **US-007-AC-06:** Repetir la confirmación de la misma solicitud no creará entradas ni QRs adicionales.
 **US-007-AC-07:** Si el evento deja de estar disponible antes de confirmar, el sistema no creará la entrada y explicará que debe elegirse otro evento.
+**US-007-AC-08:** Si la compra se inicia desde un enlace RRPP válido de US-010, la entrada confirmada conservará esa atribución y podrá contabilizarse en US-011; una compra directa no se atribuirá a ningún RRPP. Si el enlace es inválido, la compra continúa como directa y no se atribuye.
+**US-007-AC-09:** Cada reserva confirmada mostrará un localizador único sintético, asociado a la misma entrada y QR, para permitir su consulta en US-009 sin incluir datos personales.
 
 #### Verification and constraints
 Existe una restricción estricta de no utilizar pasarelas de pago reales ni recoger datos financieros o personales reales del usuario.
@@ -87,11 +90,14 @@ Existe una restricción estricta de no utilizar pasarelas de pago reales ni reco
 - Sólo se confirma una reserva para un evento disponible y un tipo de entrada admitido (General o VIP).
 - Cada entrada confirmada tiene una referencia/QR único; una simulación fallida no produce una entrada válida.
 - La operación de confirmación es idempotente ante reintentos.
+- La atribución RRPP solo se conserva cuando la referencia de origen se valida; no se deduce de datos personales.
+- El localizador permite consultar la misma entrada, no crear ni validar otra entrada.
 
 #### Constraints
 - La transacción es simulada; no se solicita información financiera ni se conecta con pagos reales.
 - Sólo se usa identidad y catálogo sintéticos; no se aceptan ni guardan datos personales reales.
 - El QR debe poder validarse por US-001 y no revelar datos personales.
+- El localizador tampoco debe contener información personal y no reemplaza el control de acceso de US-001.
 
 #### Non-functional requirements
 - Emisión y confirmación deben resistir reintentos sin crear entradas duplicadas.
@@ -102,10 +108,12 @@ Existe una restricción estricta de no utilizar pasarelas de pago reales ni reco
 - El evento deja de estar disponible antes de confirmar: no se crea entrada y se informa al usuario.
 - Doble pulsación o respuesta perdida: el reintento devuelve el mismo resultado lógico, sin otro QR.
 - Falla la generación del QR tras la simulación: la reserva no se presenta como completada; se permite reintento seguro o se comunica el fallo.
+- La compra se inicia con una referencia RRPP desconocida o manipulada: puede completarse como compra directa, sin atribución.
 
 #### Dependencies and assumptions
 - Depende de US-006 para evento y precio disponibles.
 - Comparte con US-001 el contrato funcional de QR de entrada; la validación de puerta sigue siendo responsabilidad de esa historia.
+- La atribución desde US-010 y el localizador son requisitos de esta historia; el formato/contrato técnico se define en el plan, no en la especificación.
 - Supuesto: el entorno de pruebas proporciona identidades sintéticas y catálogo ficticio.
 
 
@@ -114,17 +122,29 @@ Existe una restricción estricta de no utilizar pasarelas de pago reales ni reco
 
 **Priority:** Should
 **Estimate:** 5 h-p
+**Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: mejora la recuperación de la entrada, pero US-007 ya la muestra en pantalla. Riesgo: enviar a destinatarios reales infringiría la política de datos sintéticos. Dependencias: necesita una reserva confirmada de US-007 y un buzón de prueba controlado.
 **Uncertainty:** Medium
 **Predecessors:** US-007
-**Initial plan:** IT-002
 
 #### Acceptance criteria
 **US-008-AC-01:** Tras confirmar la reserva (US-007), el sistema enviará el mensaje únicamente al buzón sintético de prueba configurado; no enviará correos a direcciones reales.
 **US-008-AC-02:** El correo incluirá los detalles del evento (fecha, hora, nombre) y la imagen escaneable del código QR.
+**US-008-AC-03:** Si el servicio de correo de prueba no está disponible, la reserva y el QR ya confirmados seguirán consultables en pantalla y el sistema comunicará que el envío está pendiente o ha fallado.
 
 #### Verification and constraints
 Se utilizará un servidor de correo en modo de prueba o datos sintéticos para evitar enviar spam a direcciones reales.
+
+#### User story
+**User story (As a / I want / so that):** As an attendee, I want my confirmed synthetic ticket delivered to the configured test mailbox, so that I can retrieve it after leaving the confirmation page.
+
+#### Non-functional requirements
+- El envío solo puede dirigirse al buzón sintético de prueba configurado; no se aceptan direcciones reales proporcionadas por el usuario.
+- Los reintentos de envío no crean reservas ni QRs adicionales.
+
+#### Edge cases
+- Si el servicio de prueba falla, no se presenta el mensaje como enviado.
+- Una repetición del envío debe reutilizar la entrada confirmada.
 
 
 ### US-009 Consultar estado de la entrada (Validez)
@@ -132,14 +152,27 @@ Se utilizará un servidor de correo en modo de prueba o datos sintéticos para e
 
 **Priority:** Could
 **Estimate:** 3 h-p
+**Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: aporta autoservicio para consultar el estado, pero la compra y validación base pueden funcionar sin esta pantalla. Riesgo: una lectura atrasada podría mostrar validez incorrecta. Dependencias: necesita la entrada de US-007 y el estado sincronizado por US-001.
 **Uncertainty:** Low
 **Predecessors:** US-007
-**Initial plan:** IT-003
 
 #### Acceptance criteria
 **US-009-AC-01:** El cliente podrá introducir el localizador de su entrada en una sección de "Mis Entradas".
 **US-009-AC-02:** El sistema indicará si el estado de la entrada es "Válida" o "Ya Utilizada".
+**US-009-AC-03:** Si el localizador no existe o no puede verificarse, el sistema indicará que no hay un estado confirmado y no mostrará la entrada como válida.
+**US-009-AC-04:** Si el servicio refleja un estado desactualizado, lo identificará como no confirmado y permitirá volver a consultar.
 
 #### Verification and constraints
 El estado debe actualizarse automáticamente si la entrada es escaneada en puerta (US-001).
+
+#### User story
+**User story (As a / I want / so that):** As an attendee, I want to look up my synthetic ticket using its locator, so that I can see whether it remains valid or has been used at the door.
+
+#### Non-functional requirements
+- El localizador debe corresponder a una entrada sintética y no revelar datos personales.
+- Los estados se expresan con texto/icono; el color no es la única señal.
+
+#### Edge cases
+- Un localizador desconocido no revela información de otras entradas.
+- Si el QR se valida mientras se consulta el estado, la siguiente consulta devuelve el estado actualizado o informa que sigue pendiente de sincronización.

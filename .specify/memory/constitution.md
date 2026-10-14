@@ -1,9 +1,10 @@
 # Constitución del Proyecto — NightShift Software
 
 **Cliente:** Grupo Velvet Nights S.L.
-**Versión:** 0.0.1
+**Versión:** 0.0.2
 **Fecha de ratificación:** 2026-09-30
-**Última modificación:** 2026-09-30
+**Última modificación:** 2026-10-14
+**Estado de 0.0.2:** Pendiente de ratificación del equipo; hasta entonces la última versión ratificada es 0.0.1.
 
 Esta constitución es la norma superior y estable del proyecto. Define los principios no negociables que deben respetarse en todas las especificaciones, planes, tareas e implementaciones. No describe qué funcionalidades se construyen ni cómo se implementan: establece los principios de gobierno y las directrices de desarrollo de NightShift Software.
 
@@ -61,6 +62,13 @@ Las funcionalidades deben ser comprensibles, consistentes y fáciles de utilizar
 - Los mensajes de error deben ser claros y ofrecer una forma de continuar.
 - Los flujos principales deberán diseñarse teniendo en cuenta la accesibilidad y la diversidad de usuarios.
 
+### 1.6 Uso responsable de asistentes de IA
+
+- Las propuestas de asistentes de IA son material de apoyo, no decisiones ni evidencia de aprobación.
+- Una persona del equipo debe comprobar la evidencia, exactitud, alcance y consecuencias de cada propuesta antes de incorporarla a un artefacto o al producto.
+- El uso relevante de IA y la disposición humana de sus propuestas se registra en el log de trazabilidad del proyecto, incluyendo agente/ID, entrada, propuesta, justificación, decisión, modelo y herramienta cuando esos datos estén disponibles.
+- No se acepta ni se presenta una propuesta como decisión aprobada sin validación humana explícita; si el modelo o la herramienta no pueden identificarse, se registra como no disponible, no se inventa.
+
 ---
 
 ## 2. Development and Documentation Standards
@@ -74,6 +82,10 @@ Las funcionalidades deben ser comprensibles, consistentes y fáciles de utilizar
 | `spec.md` | Explica **qué** se necesita y **por qué**. |
 | `plan.md` | Explica **cómo** se abordará técnicamente. |
 | `tasks.md` | Descompone el plan en trabajo concreto y ejecutable. |
+| `docs/organization/capacity.md` | Registra disponibilidad y capacidad por integrante e iteración, su fuente, deducciones y comparación con el esfuerzo. |
+| `specs/definition-of-ready.md` / `specs/definition-of-done.md` | Definen criterios compartidos para iniciar y cerrar historias. |
+| `docs/organization/Planificacion_NightShift_Sprint1.xlsx` | Artefacto de planificación del equipo; fórmulas, tarifas y resultados requieren datos acordados y comprobación. |
+| Wiki del repositorio | Registra decisiones humanas y justificaciones; el log de IA conserva la trazabilidad de propuestas y disposiciones. |
 
 Se mantiene una separación estricta entre el qué/por qué (especificación) y el cómo (plan). Las especificaciones no prescriben tecnología; los planes no introducen requisitos nuevos.
 
@@ -134,4 +146,5 @@ Comprobaciones adicionales antes de aceptar una implementación:
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 0.0.1 | 2026-09-30 | Versión inicial. |ón técnica de **NightShift Software** y los responsables de operaciones del **Grupo Velvet Nights S.L.**
+| 0.0.1 | 2026-09-30 | Versión inicial. |
+| 0.0.2 | 2026-10-14 | Añade revisión y trazabilidad de propuestas de IA y reconoce los artefactos compartidos de capacidad, calidad y planificación. |

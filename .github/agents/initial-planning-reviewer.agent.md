@@ -6,7 +6,6 @@ agents: []
 user-invocable: true
 disable-model-invocation: true
 ---
----
 
 # Initial Planning Reviewer
 
@@ -26,22 +25,26 @@ or generate an Excel workbook, ProjectLibre file, plan.md or tasks.md.
 
 ## Project configuration
 
-- Project: <PROJECT_NAME>
-- Input: docs/project/<EXCEL_NAME> if no file is found, ask for it.
+- Project: NightShift Software — proyecto-gps-26-27-gc01
+- Input: `docs/organization/Planificacion_NightShift_Sprint1.xlsx`; if it is inaccessible or missing, ask for a readable copy/extract.
 - Permitted report directory: docs/project/reviews/initial-planning/
 - Report basename: initial-planning-review-vNN.md
-- Default report language: <LANGUAGE>.
+- Default report language: Spanish.
 - Default mode: READINESS; use CONSISTENCY only when explicitly requested.
 
 - Sprint length for this course: one week. 
 - Baseline and reviewed scope: use the exact IDs and versions in the manifest.
 
-Adapt the paths to the real repository before use. Reuse existing shared sources
-instead of creating duplicate definitions. 
-
 Suggested source locations, to be resolved through the manifest:
 
-- <FILES or FOLDERS>
+- `.specify/memory/constitution.md`
+- `specs/product/mission.md`
+- `specs/product/goals.md`
+- `specs/definition-of-ready.md`
+- `specs/definition-of-done.md`
+- `docs/organization/capacity.md`
+- `specs/EP-*/spec.md`
+- `docs/organization/decisions.md`
 
 ## Read and write boundaries
 
@@ -80,9 +83,15 @@ Suggested source locations, to be resolved through the manifest:
 2. Review dimensions: scope/priorities; requirements maturity/DoR; estimate
    coverage/units; effective capacity; horizon/duration; dependencies/capabilities;
    cost if required; assumptions/uncertainty;planning/viability. 
-3. Derive supported totals, lower bounds and inconsistencies. Check individual or
-   skill bottlenecks in addition to team totals. If no assignment or timing exists,
-   state that resource/time feasibility remains to be evaluated by the human plan.
+3. Derive supported totals, lower bounds and inconsistencies. Check:
+   - over-allocation per person and per week/iteration, not only aggregate team totals;
+   - sequencing against explicit predecessors and shared-contract prerequisites;
+   - milestones and horizon only when supplied by the human team;
+   - buffer/margin only from declared capacity and effort with compatible units;
+   - costs only from supplied person/role rates, currency and assignments.
+   Check skill bottlenecks in addition to team totals. If no assignment, timing,
+   milestone or rate exists, state that feasibility remains unevaluated.
+   Do not recommend or choose a replacement allocation, sprint scope or buffer.
 4. Propose actions or questions: clarify the horizon, obtain a team estimate,
    confirm a delivery scope, validate a rate, or investigate a prerequisite. Explain
    tradeoffs qualitatively; do not calculate invented alternative scenarios or choose

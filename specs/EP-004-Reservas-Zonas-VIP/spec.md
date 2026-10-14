@@ -1,6 +1,10 @@
 # EP-004 Reservas de Zonas VIP y Pagos Compartidos
 
-**Goals:** G-01 (Autonomía del asistente; S-02 contempla reservas ficticias)
+**Scope status:** Deferred pending Product Owner ratification of DEC-001. This epic is not part of the current approved baseline; its stories are draft and not Ready for iteration commitment.
+**Scope decision:** The requester selected deferral on 2026-10-14; formal PO authority/ratification remains pending.
+
+**Candidate goal relationship:** G-01 only if a future scope expansion is approved; current S-02 does not include VIP reservations or shared payment.
+**Iteration assignments:** If this epic is later approved, its iteration allocation belongs only in the planning workbook.
 **Baseline:** requirements-v1-reviewed
 **Boundary:** Todo el proceso de reserva, selección de productos y pagos será estrictamente simulado con datos ficticios. Queda expresamente excluida la integración con pasarelas de pago reales o TPVs del local.
 
@@ -15,13 +19,13 @@ El cliente puede explorar visualmente la disponibilidad de los reservados VIP, c
 
 **Priority:** Should
 **Estimate:** 6 h-p
+**Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: facilita la exploración autónoma de reservas ficticias contempladas en S-02/G-01. Riesgo: disponibilidad desactualizada puede prometer la misma mesa a varias personas. Dependencias: US-015 y US-016 consumen la mesa seleccionada; el catálogo inicial no requiere otra historia.
 **Uncertainty:** Medium
 **Predecessors:** Ninguna
-**Initial plan:** IT-002
 
 #### Acceptance criteria
-**US-014-AC-01:** La interfaz debe mostrar un mapa del local donde las mesas libres aparezcan en verde y las ocupadas en rojo.
+**US-014-AC-01:** La interfaz debe mostrar un mapa del local donde los estados libre y ocupado se distingan mediante texto o icono además de sus colores.
 **US-014-AC-02:** Al pulsar sobre una mesa libre, se desplegará una tarjeta indicando el precio mínimo y la capacidad máxima de personas.
 **US-014-AC-03:** El estado de las mesas debe actualizarse para evitar reservas simultáneas de la misma zona.
 **US-014-AC-04:** Si otra reserva confirma la mesa antes que el cliente, el sistema informará que ya no está disponible, actualizará el estado y permitirá elegir otra mesa.
@@ -67,10 +71,10 @@ El mapa puede ser un esquema simplificado (por ejemplo, una cuadrícula o matriz
 
 **Priority:** Could
 **Estimate:** 4 h-p
+**Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: añade personalización opcional a una reserva VIP. Riesgo: precios o mínimos inconsistentes confunden el total simulado. Dependencias: necesita una mesa seleccionada en US-014 y no bloquea el flujo básico de reserva.
 **Uncertainty:** Low
 **Predecessors:** US-014
-**Initial plan:** IT-003
 
 #### Acceptance criteria
 **US-015-AC-01:** Tras seleccionar una mesa (US-014), el sistema mostrará un catálogo simulado de bebidas y precios.
@@ -86,10 +90,10 @@ El catálogo se cargará desde una lista estática de productos ficticios.
 
 **Priority:** Could
 **Estimate:** 7 h-p
+**Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: permite una simulación grupal avanzada, no necesaria para explorar o reservar la mesa. Riesgo: pagos parciales, reintentos y expiración elevan la complejidad. Dependencias: requiere mesa de US-014 y total de US-015.
 **Uncertainty:** High
 **Predecessors:** US-014, US-015
-**Initial plan:** IT-003
 
 #### Acceptance criteria
 **US-016-AC-01:** El cliente organizador podrá introducir el número de amigos para dividir el importe total a partes iguales.

@@ -24,12 +24,14 @@ Una historia está **Ready** cuando el equipo puede entenderla, estimarla y plan
 
 - Tiene prioridad MoSCoW con justificación basada en valor, riesgo y dependencias.
 - Tiene una estimación en horas-persona (h-p), con incertidumbre indicada y supuestos relevantes visibles.
+- La estimación indica su responsable o fuente y la fecha/versión de referencia; si no se conoce, queda pendiente y la historia no se declara Ready para comprometerla.
 - Las dependencias previas y los contratos compartidos están identificados; las dependencias externas tienen responsable o condición de resolución.
 - El equipo dispone de información de capacidad para evaluar el compromiso de iteración; no se deduce capacidad a partir de la estimación.
 
 ## Preguntas y datos
 
 - No quedan preguntas sin respuesta que impidan comprender, probar o estimar la historia.
+- Las preguntas abiertas están registradas con su responsable por rol, condición o fecha de resolución e impacto; una pregunta que bloquee comprensión, prueba o estimación impide declarar la historia Ready.
 - Los datos de ejemplo o prueba cumplen las restricciones de privacidad y usan exclusivamente datos sintéticos cuando así lo exige el proyecto.
 
 La revisión de Ready es una condición para planificar, no una aprobación de implementación ni una garantía de que no surgirán dudas posteriores.

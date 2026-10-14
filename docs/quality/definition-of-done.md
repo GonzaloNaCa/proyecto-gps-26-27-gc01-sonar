@@ -7,6 +7,8 @@ Una historia está **Done** cuando el incremento implementado satisface los crit
 - El comportamiento implementado corresponde a la historia aprobada y a sus reglas y restricciones.
 - Todos los criterios de aceptación se han verificado; los resultados y defectos conocidos están registrados.
 - Los casos de error, límites, concurrencia y reintentos aplicables se han probado, no solo el recorrido ideal.
+- Los escenarios críticos de concurrencia aplicables (compra simultánea, doble escaneo QR, sincronización del aforo y atribución de comisiones) se han verificado con evidencia.
+- Se ejecutaron pruebas de carga cuando el requisito de rendimiento o la constitución las hacen aplicables; el resultado y las condiciones de prueba están registrados.
 - No quedan defectos bloqueantes abiertos para el alcance de la historia.
 
 ## Pruebas y calidad
@@ -19,9 +21,11 @@ Una historia está **Done** cuando el incremento implementado satisface los crit
 ## Integración y documentación
 
 - El cambio está integrado mediante el flujo de revisión acordado por el equipo.
+- Los commits y la pull request referencian el ID de historia (US) o tarea correspondiente, manteniendo la trazabilidad.
 - El incremento integrado compila y se ejecuta en el entorno acordado, y no introduce regresiones conocidas.
 - Se verificaron las interacciones y contratos con las dependencias afectadas.
 - La documentación técnica, de usuario o de operación se actualizó cuando el cambio la afecta.
+- Las instrucciones necesarias para instalar y ejecutar el incremento están actualizadas y se han seguido en el entorno acordado.
 
 ## Cierre
 

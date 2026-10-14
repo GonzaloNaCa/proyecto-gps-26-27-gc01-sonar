@@ -15,15 +15,20 @@ La venta en puerta y las listas manuales que gestiona el Grupo Velvet Nights S.L
 | **Asistente** | Comprar su entrada sin esperas y de forma autónoma con claridad y confianza. |
 | **Relaciones Públicas (PR)** | Generar enlaces personalizados y visualizar su volumen de captación de forma precisa. |
 | **Personal de Puerta** | Validar las entradas rápidamente y mantener un control de aforo riguroso. |
+| **Gerente de sala** | Consultar el aforo configurado y coordinar la operación y respuesta ante incidencias. |
+| **Administración** | Mantener la configuración autorizada de eventos, aforo y parámetros operativos. |
 
 ## Propuesta de valor
 NightShift Software conecta a los tres actores en un ecosistema unificado. Frente al modelo manual, proporcionamos:
 *   Al asistente: Autonomía inmediata y eliminación de colas.
 *   Al relaciones públicas: Trazabilidad absoluta de su rendimiento (conversiones).
-*   Al personal de puerta: Control de aforo sincronizado al milisegundo y validación ágil.
+*   Al personal de puerta y a gerencia: Validación ágil y consulta del aforo con una latencia objetivo inferior a 1 segundo desde la notificación de actualización (US-002); los datos desactualizados se identifican como no confirmados.
 
 ## Declaración de misión
 La misión de nuestro producto es hacer que el acceso al ocio nocturno sea fluido y autónomo para el cliente, proporcionando al Grupo Velvet Nights una herramienta estable y sincronizada para gestionar su aforo y auditar el rendimiento de sus promotores, sirviendo como base tangible para explorar un servicio digital directo.
+
+## Empresa desarrolladora
+NightShift Software es el equipo desarrollador del proyecto académico. Su propósito en este contexto es diseñar e implementar una plataforma web demostrable para la gestión de entradas, referencias de RRPP y control de aforo, con datos exclusivamente sintéticos. La organización del equipo y sus responsabilidades se describen en [team-charter.md](../../docs/organization/team-charter.md).
 
 ## Experiencia deseada
 Nuestra plataforma debe ofrecer una experiencia:
