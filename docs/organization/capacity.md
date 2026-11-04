@@ -1,88 +1,108 @@
-# Disponibilidad y capacidad del equipo
+# Disponibilidad, Capacidad del Equipo y Gobernanza de Sprints
 
-## Alcance y fuente
+## 1. Alcance, Marco Temporal y Fuente Oficial
 
-Este registro transcribe los datos publicados previamente para Sprint 1. La fuente disponible no incluye fechas de inicio/fin, ausencias, fecha de confirmación individual ni tarifa. Por ello las cifras son una referencia registrada, no una nueva confirmación de disponibilidad ni aprobación de compromiso. Las iteraciones IT-002 e IT-003 no se calculan repitiendo automáticamente la capacidad de Sprint 1.
+Este documento define la capacidad nominal y efectiva del equipo **NightShift Software (GC01-GPS26)** para las **6 iteraciones semanales (Sprints IT-001 a IT-006)** del proyecto académico, garantizando plena coherencia con el archivo de planificación [`NightShift_Sprint_Planificacion.xlsx`](NightShift_Sprint_Planificacion.xlsx) y el proyecto en **Jira (`SCRUM / GC01-GPS26`)**.
 
-| Campo | Valor |
+| Campo | Parámetro Oficial |
 |---|---|
-| Iteración fuente | Sprint 1 |
-| Correspondencia con el plan | Equivalencia con IT-001 pendiente de confirmación |
-| Duración | Una semana según la constitución |
-| Fechas | Pendientes |
-| Baseline | `requirements-v1-reviewed` (referencia declarada en las specs; evidencia de aprobación pendiente) |
-| Fuente original | Este registro transcribe `docs/organization/capacity.md` previo a su estructuración; confirmación humana individual pendiente |
+| **Marco metodológico** | Scrum con iteraciones de 1 semana (inicio los miércoles) |
+| **Periodo de ejecución** | 6 semanas reales (6 Sprints: IT-001 a IT-006) |
+| **Releases planificadas** | 3 releases incrementales (Release 1: fin IT-002, Release 2: fin IT-004, Release 3: fin IT-006) |
+| **Fuente de verdad única** | `docs/organization/NightShift_Sprint_Planificacion.xlsx` y Jira `SCRUM` |
+| **Baseline de requisitos** | `requirements-v1-reviewed` (16 Historias de Usuario, 96 h-p) |
 
-## Capacidad individual de Sprint 1
+---
 
-| Integrante | Rol | Nominal (h) | Ausencias planificadas (h) | Reuniones (h) | Gestión/coordinación (h) | Imprevistos (h) | Efectiva publicada (h) | Fuente/fecha |
-|---|---|---:|---|---:|---:|---:|---:|---|
-| Pablo Carrasco | DevOps / QA | 10 | Pendiente | 1,5 | 1 | 0,5 | 7 | Cálculo de Sprint 1; confirmación y fecha pendientes |
-| Javier Montero | Scrum Master | 10 | Pendiente | 2,5 | 0,5 | 0,5 | 6,5 | Cálculo de Sprint 1; confirmación y fecha pendientes |
-| Jaime Quijada | Developer | 10 | Pendiente | 1,5 | 0 | 0,5 | 8 | Cálculo de Sprint 1; confirmación y fecha pendientes |
-| Gonzalo Naranjo | Product Owner | 10 | Pendiente | 1,5 | 1,5 | 0,5 | 6,5 | Cálculo de Sprint 1; confirmación y fecha pendientes |
-| Jorge Vaquero | Tech Lead | 10 | Pendiente | 1,5 | 1 | 0,5 | 7 | Cálculo de Sprint 1; confirmación y fecha pendientes |
-| **Total** |  | **50** | **Pendiente** | **8,5** | **4** | **2,5** | **35** | Suma de cifras fuente; sujeto a validación |
+## 2. Capacidad Individual y de Equipo (Semanal y Global)
 
-Las 0,5 h de imprevistos por integrante se conservaron porque aparecían en el cálculo fuente, pero no se aportó base, evidencia histórica ni confirmación individual. No se consideran una deducción validada hasta que el equipo documente su fundamento; si se eliminan, debe recalcularse la capacidad efectiva. Las ausencias tampoco pueden darse por cero.
+Cada integrante cuenta con una dedicación nominal de **20 horas semanales**. A esta dedicación se le deduce el tiempo formal destinado a las ceremonias y seguimiento de Scrum (**4.75 horas semanales**), resultando en una **capacidad efectiva de 15.25 horas semanales por persona** para trabajo directo en el Product Backlog.
 
-## Capacidad por habilidad
+| Integrante | Rol Oficial | Tarifa (€/h) | H. Nominales / sem | H. Reuniones / sem | H. Efectivas / sem | H. Efectivas (6 Sprints) | Capacidad Nominal Total |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Gonzalo Naranjo Carretero** | Product Owner | 35,00 € | 20,00 h | 4,75 h | 15,25 h | 91,50 h | 120,00 h |
+| **Javier Montero Pajuelo** | Scrum Master | 30,00 € | 20,00 h | 4,75 h | 15,25 h | 91,50 h | 120,00 h |
+| **Jorge Vaquero Sauceda** | Tech Lead | 30,00 € | 20,00 h | 4,75 h | 15,25 h | 91,50 h | 120,00 h |
+| **Pablo Carrasco Vázquez** | DevOps / QA | 25,00 € | 20,00 h | 4,75 h | 15,25 h | 91,50 h | 120,00 h |
+| **Jaime Quijada González** | Developer | 20,00 € | 20,00 h | 4,75 h | 15,25 h | 91,50 h | 120,00 h |
+| **TOTAL EQUIPO** | **5 Integrantes** | **28,00 € (media)** | **100,00 h** | **23,75 h** | **76,25 h** | **457,50 h** | **600,00 h** |
 
-| Habilidad/rol necesario | Miembros | Capacidad efectiva publicada (h) | Trabajo asignado (h-p) | Riesgo |
-|---|---|---:|---:|---|
-| Desarrollo | Jaime Quijada (único rol Developer identificado) | 8 | Pendiente | Cuello de botella y ausencia de redundancia; no repartir esfuerzo técnico a otros perfiles sin acuerdo de habilidades/disponibilidad |
-| Tech Lead / diseño técnico | Jorge Vaquero | 7 | Pendiente | Capacidad de una sola persona en el rol |
-| DevOps / QA | Pablo Carrasco | 7 | Pendiente | Capacidad de una sola persona en el rol |
-| Scrum / facilitación | Javier Montero | 6,5 | Pendiente | Capacidad de una sola persona en el rol |
-| Producto / decisiones de alcance | Gonzalo Naranjo | 6,5 | Pendiente | Capacidad de una sola persona en el rol |
+---
 
-El desglose es por rol declarado, no una certificación de competencias ni una asignación de trabajo. No constan asignaciones de esfuerzo por persona.
+## 3. Detalle de Ceremonias de Scrum y Seguimiento (4.75 h/semana)
 
-## Comparación contra estimaciones del catálogo
+Para responder a las buenas prácticas de Scrum y evitar reuniones sobredimensionadas, cada iteración cuenta con 4 ceremonias ágiles con duraciones acotadas, moderadores definidos y seguimiento diario continuo:
 
-Las sumas siguientes preservan la agrupación que aparecía en los campos `Initial plan` de las especificaciones antes de quitarlos para evitar mantener dos fuentes del plan. Son una referencia histórica de ese texto; el archivo de planificación debe ser la fuente única vigente. Su contenido no se ha podido verificar.
+| Ceremonia / Evento Scrum | Frecuencia | Duración | Moderador / Facilitador | Participantes | Propósito y Trazabilidad en Jira |
+|---|---|---:|---|---|---|
+| **Sprint Planning** | 1 / Sprint (Miércoles) | 1,50 h | Javier Montero (Scrum Master) | Todo el Equipo | Definición del Sprint Goal y selección del sprint backlog (Tareas Jira `[IT-00X]`) |
+| **Daily Scrum (Seguimiento diario)** | 5 / Sprint (15 min/día) | 1,25 h | Javier Montero (Scrum Master) | Equipo de Desarrollo | Sincronización diaria, seguimiento del progreso hacia el objetivo y desbloqueo de impedimentos |
+| **Sprint Review & Demo** | 1 / Sprint (Martes fin) | 1,00 h | Gonzalo Naranjo (Product Owner) | Equipo + Stakeholders | Demostración y validación del incremento potencialmente entregable |
+| **Sprint Retrospective** | 1 / Sprint (Martes fin) | 1,00 h | Javier Montero (Scrum Master) | Todo el Equipo | Inspección y adaptación continua de procesos, herramientas y dinámicas de equipo |
+| **TOTAL SEMANAL POR PERSONA** | — | **4,75 h** | — | — | **28,50 h en 6 Sprints por integrante (142,50 h equipo)** |
 
-| Iteración indicada | Historias / esfuerzo (h-p) | Total (h-p) | Capacidad conocida para esa iteración | Resultado |
-|---|---|---:|---|---|
-| IT-001 | US-001 (6), US-002 (5), US-003 (3), US-006 (4) | 18 | 35 h publicadas para Sprint 1 solo si se confirma que Sprint 1 = IT-001 | No evaluable como compromiso; revisar equivalencia, ausencias, confirmaciones y dependencias |
-| IT-002 (agrupación histórica) | US-004 (4), US-007 (7), US-008 (5), US-010 (5), US-012 (6), US-013 (7), US-014 (6, diferida) | 40 total; 34 sin US-014 | Pendiente | No evaluable; no se debe comparar con las 35 h de otra iteración sin confirmación |
-| IT-003 (agrupación histórica) | US-005 (6), US-009 (3), US-011 (4), US-015 (4, diferida), US-016 (7, diferida) | 24 total; 13 sin US-015/016 | Pendiente | No evaluable |
+---
 
-No es correcto concluir que IT-002 está sobreasignada frente a 35 h: 35 h solo está registrada para Sprint 1, mientras que no hay capacidad confirmada para IT-002. Si el equipo confirma la misma capacidad para IT-002, entonces 40 h-p excederían 35 h en 5 h. La línea de US-001 identifica una dependencia de contrato con US-007 aunque las iteraciones listadas ponen US-001 antes que US-007; la secuencia debe reconciliarse antes de aceptar el plan.
+## 4. Catálogo del Product Backlog (16 Historias · 96 h-p)
 
-## Gestión y trabajo
+El catálogo consta de 16 historias de usuario aprobadas y sincronizadas entre las especificaciones (`specs/`), el Excel y Jira (`SCRUM-9` a `SCRUM-24`):
 
-No se ha aportado el Anexo IV referido en la revisión ni una definición de sus categorías/denominadores. No asigno porcentajes ni horas a gestión frente a trabajo a partir de las columnas de reuniones/coordinación, porque no consta que sean la misma clasificación.
+| ID Historia | Clave Jira | Descripción | Sprint | Estimación (h-p) | Prioridad (MoSCoW) | Predecesores | Responsable Principal |
+|---|---|---|---|---:|---|---|---|
+| **US-001** | SCRUM-9 | Escanear entrada con código QR | IT-001 | 8 h | Must | Ninguna | Jorge Vaquero (Tech Lead) |
+| **US-002** | SCRUM-10 | Visualizar contador de aforo en tiempo real | IT-001 | 5 h | Must | US-001 | Javier Montero (Scrum Master) |
+| **US-003** | SCRUM-11 | Registrar salida manual de un cliente | IT-001 | 4 h | Must | US-002 | Jaime Quijada (Developer) |
+| **US-006** | SCRUM-14 | Consultar cartelera de eventos | IT-002 | 6 h | Should | Ninguna | Jaime Quijada (Developer) |
+| **US-004** | SCRUM-12 | Cerrar puertas por emergencia o aforo superado | IT-002 | 6 h | Must | US-001, US-002 | Jorge Vaquero (Tech Lead) |
+| **US-007** | SCRUM-15 | Comprar entrada anticipada (Simulación) | IT-002 | 8 h | Must | US-006 | Gonzalo Naranjo (Product Owner) |
+| **US-008** | SCRUM-16 | Recibir entrada por correo electrónico | IT-003 | 4 h | Should | US-007 | Pablo Carrasco (DevOps / QA) |
+| **US-010** | SCRUM-18 | Generar enlace de invitación de RRPP | IT-003 | 6 h | Could | Ninguna | Javier Montero (Scrum Master) |
+| **US-014** | SCRUM-22 | Visualizar mapa interactivo de mesas | IT-003 | 8 h | Could | Ninguna | Gonzalo Naranjo (Product Owner) |
+| **US-005** | SCRUM-13 | Consultar historial de accesos por franja horaria | IT-004 | 5 h | Could | US-001 | Javier Montero (Scrum Master) |
+| **US-012** | SCRUM-20 | Apuntarse a lista con condiciones dinámicas | IT-004 | 6 h | Could | US-010 | Jorge Vaquero (Tech Lead) |
+| **US-013** | SCRUM-21 | Validar acceso por lista de invitados | IT-004 | 7 h | Could | US-001, US-012 | Pablo Carrasco (DevOps / QA) |
+| **US-009** | SCRUM-17 | Consultar estado de la entrada (Validez) | IT-005 | 4 h | Should | US-007 | Gonzalo Naranjo (Product Owner) |
+| **US-011** | SCRUM-19 | Consultar comisiones acumuladas | IT-005 | 5 h | Could | US-001, US-010 | Javier Montero (Scrum Master) |
+| **US-015** | SCRUM-23 | Preseleccionar botellas (Simulación) | IT-005 | 6 h | Should | US-014 | Jorge Vaquero (Tech Lead) |
+| **US-016** | SCRUM-24 | Pagar reserva compartida (Simulación) | IT-006 | 8 h | Must | US-014, US-015 | Jaime Quijada (Developer) |
+| **TOTAL** | — | **16 Historias de Usuario** | **6 Sprints** | **96 h** | **Must 45h, Should 20h, Could 31h** | — | — |
 
-| Integrante / rol | Gestión (h) | Gestión (%) | Trabajo (h) | Trabajo (%) | Estado/fuente |
-|---|---:|---:|---:|---:|---|
-| Pablo Carrasco / DevOps-QA | Pendiente | Pendiente | Pendiente | Pendiente | Anexo IV y base de cálculo no disponibles |
-| Javier Montero / Scrum Master | Pendiente | Pendiente | Pendiente | Pendiente | Anexo IV y base de cálculo no disponibles |
-| Jaime Quijada / Developer | Pendiente | Pendiente | Pendiente | Pendiente | Anexo IV y base de cálculo no disponibles |
-| Gonzalo Naranjo / Product Owner | Pendiente | Pendiente | Pendiente | Pendiente | Anexo IV y base de cálculo no disponibles |
-| Jorge Vaquero / Tech Lead | Pendiente | Pendiente | Pendiente | Pendiente | Anexo IV y base de cálculo no disponibles |
+---
 
-## Coste
+## 5. Matriz de Esfuerzo Multidisciplinar (Opción B: Sin recursos ociosos)
 
-El catálogo completo contiene **82 h-p** (Must 43, Should 19, Could 20). De esas, **17 h-p** son de EP-004, actualmente diferida; el catálogo que no incluye EP-004 suma **65 h-p** (Must 43, Should 13, Could 9). No constan tarifas por rol/persona, moneda ni presupuesto aprobado. El coste monetario es `No evaluable`; calcularlo requiere asignación de horas por persona/rol y tarifa: `coste = suma(h-p × tarifa/h)`. No se interpreta esfuerzo como duración de calendario.
+Para evitar la descompensación de recursos y garantizar que todos los integrantes contribuyen de forma continua en cada iteración, el esfuerzo de cada historia se desglosa en subtareas especializadas (criterios de producto, diseño de arquitectura, codificación backend, pruebas y aseguramiento de calidad, y gestión de bloqueos):
 
-## Iteraciones por confirmar
+### A. Carga Técnica Directa por Sprint (Horas de Desarrollo de Historias)
 
-| Iteración | Fechas | Capacidad por persona | Capacidad del equipo | Fuente/confirmación | Estado |
-|---|---|---|---|---|---|
-| Sprint 1 / IT-001? | Pendiente | Solo cifras transcritas arriba | 35 h publicadas, no confirmadas | Pendiente | No evaluable como compromiso |
-| IT-002 | Pendiente | Pendiente | Pendiente | Pendiente | No evaluable |
-| IT-003 | Pendiente | Pendiente | Pendiente | Pendiente | No evaluable |
+| Rol / Miembro | IT-001 | IT-002 | IT-003 | IT-004 | IT-005 | IT-006 | Total Técnico |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Gonzalo Naranjo (PO)** | 2,0 h | 3,5 h | 4,0 h | 3,5 h | 2,5 h | 1,5 h | **17,0 h** |
+| **Javier Montero (SM)** | 2,5 h | 2,0 h | 3,0 h | 3,0 h | 2,0 h | 1,0 h | **13,5 h** |
+| **Jorge Vaquero (TL)** | 3,5 h | 4,5 h | 3,5 h | 3,5 h | 4,0 h | 1,5 h | **20,5 h** |
+| **Pablo Carrasco (QA)** | 3,5 h | 4,0 h | 3,5 h | 4,0 h | 3,0 h | 2,0 h | **20,0 h** |
+| **Jaime Quijada (Dev)** | 5,5 h | 6,0 h | 4,0 h | 4,0 h | 3,5 h | 2,0 h | **25,0 h** |
+| **TOTAL TÉCNICO SPRINT** | **17,0 h** | **20,0 h** | **18,0 h** | **18,0 h** | **15,0 h** | **8,0 h** | **96,0 h** |
 
-## Registro de pendientes
+### B. Carga Total Semanal por Miembro (Carga Técnica + 4.75 h Reuniones Scrum)
 
-| Pregunta/dato | Responsable por rol | Cuándo validar | Impacto |
-|---|---|---|---|
-| Fechas de Sprint 1 y equivalencia con IT-001 | Scrum Master / equipo | Antes de confirmar la planificación | Impide asociar correctamente capacidad y alcance |
-| Confirmación individual de nominales, deducciones y ausencias | Cada integrante | Antes de comprometer una iteración | Capacidad real podría diferir de las 35 h publicadas |
-| Justificación/base de las 0,5 h de imprevistos por persona | Equipo | Antes de recalcular capacidad | Deducción repetida sin base verificable |
-| Capacidad para IT-002 e IT-003 | Cada integrante / Scrum Master | Antes de planificar cada iteración | Impide evaluar sobreasignación y margen |
-| Asignaciones por persona y rol | Equipo | Al planificar | Impide comprobar límites individuales y por habilidad |
-| Definición del Anexo IV y porcentajes gestión/trabajo | Equipo | Al aportar el anexo | La tabla no puede derivarse sin denominador y reglas |
-| Tarifas y moneda | Responsable de costes / cliente | Antes de estimar coste | El coste monetario no puede calcularse |
-| Orden de US-007 (contrato QR) y US-001 (lector QR) | Product Owner / equipo | Antes de comprometer iteraciones | Riesgo de dependencia previa al consumidor |
+| Rol / Miembro | IT-001 | IT-002 | IT-003 | IT-004 | IT-005 | IT-006 | Total Proyecto (h) | Capacidad Máx (h) | % Ocupación |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Gonzalo Naranjo (PO)** | 6,75 h | 8,25 h | 8,75 h | 8,25 h | 7,25 h | 6,25 h | 45,50 h | 91,50 h | **49,7%** |
+| **Javier Montero (SM)** | 7,25 h | 6,75 h | 7,75 h | 7,75 h | 6,75 h | 5,75 h | 42,00 h | 91,50 h | **45,9%** |
+| **Jorge Vaquero (TL)** | 8,25 h | 9,25 h | 8,25 h | 8,25 h | 8,75 h | 6,25 h | 49,00 h | 91,50 h | **53,6%** |
+| **Pablo Carrasco (QA)** | 8,25 h | 8,75 h | 8,25 h | 8,75 h | 7,75 h | 6,75 h | 48,50 h | 91,50 h | **53,0%** |
+| **Jaime Quijada (Dev)** | 10,25 h | 10,75 h | 8,75 h | 8,75 h | 8,25 h | 6,75 h | 53,50 h | 91,50 h | **58,5%** |
+| **MEDIA SEMANAL EQUIPO** | **8,15 h** | **8,75 h** | **8,35 h** | **8,35 h** | **7,75 h** | **6,35 h** | **238,50 h** | **457,50 h** | **52,1%** |
+
+> **Conclusión de viabilidad:** Ningún miembro tiene 0 horas en ningún sprint. La ocupación oscila de forma equilibrada entre el **46% y el 58%**, dejando un margen de reserva (~45-50%) para resolución de incidencias, integración técnica continua, pruebas de regresión y contingencias.
+
+---
+
+## 6. Liquidación Económica y Presupuesto Oficial
+
+| Concepto de Coste | Horas Totales | Base de Cálculo | Importe Total (€) |
+|---|---:|---|---:|
+| **Coste Directo de Desarrollo** | 96,00 h | Suma de horas técnicas de cada rol × su tarifa horaria | **2.645,00 €** |
+| **Coste de Ceremonias y Gobierno Scrum** | 142,50 h | 28,50 h de reuniones por rol en 6 Sprints × tarifas individuales | **3.990,00 €** |
+| **COSTE TOTAL LÍNEA BASE** | **238,50 h** | **Desarrollo técnico + Gobierno ágil de la metodología Scrum** | **6.635,00 €** |

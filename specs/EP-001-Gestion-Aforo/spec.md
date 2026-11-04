@@ -15,11 +15,11 @@ El personal de puerta puede validar las entradas rápidamente mediante un escán
 **User story (As a / I want / so that):** As a door staff member, I want to scan a synthetic ticket QR, so that I can admit valid attendees and prevent duplicate entry.
 
 **Priority:** Must
-**Estimate:** 6 h-p
+**Estimate:** 8 h-p
 **Estimate source:** `specs/EP-001-Gestion-Aforo/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
-**Priority rationale:** Valor: habilita el control de acceso y la actualización fiable del aforo (G-03). Riesgo: un QR reutilizado o una validación inconsistente comprometería la operación de puerta. Dependencias: requiere el contrato de QR emitido por US-007; es base funcional de US-002 y US-003.
+**Priority rationale:** Valor: habilita el control de acceso y la actualización fiable del aforo (G-03). Riesgo: un QR reutilizado o una validación inconsistente comprometería la operación de puerta. Dependencias: valida códigos QR sintéticos en el alcance de IT-001; es base funcional de US-002 y US-003.
 **Uncertainty:** Low
-**Predecessors:** US-007 (contrato de QR; dependencia de entrada)
+**Predecessors:** Ninguna
 
 #### Acceptance criteria
 **US-001-AC-01:** El sistema debe utilizar la cámara del dispositivo para leer un código QR válido en menos de 2 segundos.
@@ -57,7 +57,7 @@ El escaneo debe probarse con una base de datos de 50 QRs ficticios (datos sinté
 - El QR es ilegible, desconocido o alterado: no concede acceso y presenta un mensaje recuperable.
 
 #### Dependencies and assumptions
-- Dependencia de contrato: US-007 genera el QR de entrada que esta historia valida. La dependencia funcional no cambia por sí sola la secuencia de iteración existente.
+- En IT-001 la validación de puerta opera con datos de prueba sintéticos; en IT-002 se integrará con la emisión de QR de US-007.
 - Supuesto: cada entrada sintética tiene una referencia única que permite reconocer reintentos.
 
 #### Open questions
@@ -120,11 +120,11 @@ El contador debe actualizarse con una latencia inferior a 1 segundo al recibir e
 **User story (As a / I want / so that):** As a door staff member, I want to record a confirmed attendee exit, so that the shared occupancy reflects the people still inside.
 
 **Priority:** Must
-**Estimate:** 3 h-p
+**Estimate:** 4 h-p
 **Estimate source:** `specs/EP-001-Gestion-Aforo/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: mantiene correcto el aforo cuando una persona abandona el local. Riesgo: omitir o duplicar salidas produce discrepancias operativas. Dependencias: actualiza el modelo compartido de ocupación que consulta US-002; no depende de la pantalla de US-002.
 **Uncertainty:** Low
-**Predecessors:** Ninguna; usa el registro compartido de ocupación
+**Predecessors:** US-002
 
 #### Acceptance criteria
 **US-003-AC-01:** La pantalla principal del escáner debe incluir un botón de acceso rápido denominado "Registrar Salida".
@@ -148,8 +148,8 @@ El botón de salida debe tener una ubicación separada del control de escaneo y 
 > Como gerente de sala, quiero activar un botón de emergencia de "Cierre de puertas" en mi panel de control, para bloquear de inmediato todos los escáneres de los porteros ante una incidencia o inspección.
 **User story (As a / I want / so that):** As a venue manager, I want to suspend access during an emergency, so that door staff stop admitting attendees until the incident is resolved.
 
-**Priority:** Should
-**Estimate:** 4 h-p
+**Priority:** Must
+**Estimate:** 6 h-p
 **Estimate source:** `specs/EP-001-Gestion-Aforo/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: aporta una respuesta operativa ante incidentes, pero no sustituye el recorrido normal de validación. Riesgo: un bloqueo accidental interrumpe accesos; por eso requiere confirmación y autorización. Dependencias: coordina el estado de US-001 y el panel de US-002.
 **Uncertainty:** Medium
@@ -179,7 +179,7 @@ El bloqueo debe propagarse y hacerse efectivo en todos los dispositivos conectad
 **User story (As a / I want / so that):** As a venue manager, I want to review validated entries by time interval, so that I can understand attendance patterns for the current session.
 
 **Priority:** Could
-**Estimate:** 6 h-p
+**Estimate:** 5 h-p
 **Estimate source:** `specs/EP-001-Gestion-Aforo/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: facilita análisis posterior, sin ser necesario para validar entradas o mantener aforo. Riesgo: una consulta costosa podría degradar US-002. Dependencias: necesita datos de US-001; se prioriza después del contador en tiempo real.
 **Uncertainty:** High

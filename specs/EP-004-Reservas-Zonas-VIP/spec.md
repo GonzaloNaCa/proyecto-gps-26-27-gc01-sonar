@@ -17,8 +17,8 @@ El cliente puede explorar visualmente la disponibilidad de los reservados VIP, c
 > Como cliente, quiero ver un plano del local con las zonas VIP disponibles y ocupadas, para elegir dónde quiero mi reservado según la ubicación de la pista o la cabina.
 **User story (As a / I want / so that):** As an attendee, I want to view synthetic VIP table availability, so that I can choose a reservation option autonomously.
 
-**Priority:** Should
-**Estimate:** 6 h-p
+**Priority:** Could
+**Estimate:** 8 h-p
 **Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: facilita la exploración autónoma de reservas ficticias contempladas en S-02/G-01. Riesgo: disponibilidad desactualizada puede prometer la misma mesa a varias personas. Dependencias: US-015 y US-016 consumen la mesa seleccionada; el catálogo inicial no requiere otra historia.
 **Uncertainty:** Medium
@@ -69,8 +69,8 @@ El mapa puede ser un esquema simplificado (por ejemplo, una cuadrícula o matriz
 ### US-015 Pre-seleccionar botellas (Simulación)
 > Como cliente VIP, quiero elegir las botellas y complementos de mi mesa durante el proceso de reserva, para que estén preparadas cuando mi grupo llegue al local.
 
-**Priority:** Could
-**Estimate:** 4 h-p
+**Priority:** Should
+**Estimate:** 6 h-p
 **Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: añade personalización opcional a una reserva VIP. Riesgo: precios o mínimos inconsistentes confunden el total simulado. Dependencias: necesita una mesa seleccionada en US-014 y no bloquea el flujo básico de reserva.
 **Uncertainty:** Low
@@ -88,8 +88,8 @@ El catálogo se cargará desde una lista estática de productos ficticios.
 ### US-016 Pagar reserva compartida (Simulación)
 > Como cliente, quiero generar un enlace de pago fraccionado para mi grupo, para que cada amigo pague su parte de la mesa VIP antes de llegar al local de forma independiente.
 
-**Priority:** Could
-**Estimate:** 7 h-p
+**Priority:** Must
+**Estimate:** 8 h-p
 **Estimate source:** Draft estimate in `specs/EP-004-Reservas-Zonas-VIP/spec.md`; not approved for the current scope; estimator/date pending.
 **Priority rationale:** Valor: permite una simulación grupal avanzada, no necesaria para explorar o reservar la mesa. Riesgo: pagos parciales, reintentos y expiración elevan la complejidad. Dependencias: requiere mesa de US-014 y total de US-015.
 **Uncertainty:** High

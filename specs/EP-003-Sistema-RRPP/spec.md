@@ -14,8 +14,8 @@ Los relaciones públicas (RRPP) disponen de una herramienta autónoma para gener
 > Como relaciones públicas, quiero generar un enlace web único asociado a mi perfil, para enviarlo por redes sociales y que las entradas obtenidas a través de él se asocien a mi cuenta.
 **User story (As a / I want / so that):** As an RRPP, I want a unique invitation link associated with my synthetic profile, so that ticket sales can be attributed to my referral account.
 
-**Priority:** Must
-**Estimate:** 5 h-p
+**Priority:** Could
+**Estimate:** 6 h-p
 **Estimate source:** `specs/EP-003-Sistema-RRPP/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: materializa la atribución requerida por G-02 y habilita las conversiones del RRPP. Riesgo: enlaces duplicados, falsificados o con identificadores personales invalidan la trazabilidad. Dependencias: US-011 y US-012 consumen el enlace; requiere un perfil RRPP autorizado.
 **Uncertainty:** Low
@@ -70,14 +70,14 @@ El identificador generado no debe exponer datos personales sensibles del RRPP en
 ### US-011 Consultar comisiones acumuladas
 > Como relaciones públicas, quiero ver un panel con el recuento de personas que han entrado mediante mi enlace esta noche, para saber exactamente qué rendimiento he generado.
 
-**Priority:** Should
-**Estimate:** 4 h-p
+**Priority:** Could
+**Estimate:** 5 h-p
 **Estimate source:** `specs/EP-003-Sistema-RRPP/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: muestra el rendimiento del RRPP tras la captación y asistencia. Riesgo: un cálculo no determinista contradice la exigencia constitucional de auditoría. Dependencias: necesita atribución de US-010, validación de compra en US-001 y validación de lista en US-013.
 **User story (As a / I want / so that):** As an RRPP, I want to see unique attendees from my attributed list who were validated at the door, so that I can review verified conversions and the simulated commission.
 **Commission rate:** Pendiente de aprobación/configuración; el ejemplo `2 €/persona` no es un valor aprobado.
 **Uncertainty:** Medium
-**Predecessors:** US-010, US-001 (validación de entrada comprada), US-013 (validación de lista)
+**Predecessors:** US-001, US-010
 
 #### Acceptance criteria
 **US-011-AC-01:** El panel debe mostrar el número de asistentes únicos atribuidos al RRPP mediante compra o inscripción a su lista cuyo QR ya fue validado en puerta.
@@ -102,7 +102,7 @@ Los cálculos de comisión deben actualizarse de forma reactiva cada vez que la 
 > Como cliente, quiero apuntarme a la lista de un RRPP que me indique condiciones horarias concretas (ej. "Entrada gratis antes de la 1:30"), para obtener ventajas al entrar temprano.
 **User story (As a / I want / so that):** As an attendee, I want to join an RRPP's synthetic guest list, so that I can receive the entry conditions that apply to that list.
 
-**Priority:** Must
+**Priority:** Could
 **Estimate:** 6 h-p
 **Estimate source:** `specs/EP-003-Sistema-RRPP/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: habilita la captación atribuible de G-02 y el acceso por lista de G-03. Riesgo: duplicados o condiciones ambiguas producen decisiones de puerta incorrectas. Dependencias: requiere el enlace de US-010 y el contrato de validación de US-013.
@@ -159,12 +159,12 @@ El formulario de registro debe evitar que la misma identidad sintética se apunt
 > Como personal de puerta (portero), quiero escanear un QR de lista y que el sistema compruebe la hora actual, para saber si el cliente entra gratis o si debo cobrarle en puerta según sus condiciones.
 **User story (As a / I want / so that):** As a door staff member, I want to validate a guest-list QR against the approved event conditions, so that I can apply the correct access result and prevent duplicate entry.
 
-**Priority:** Must
+**Priority:** Could
 **Estimate:** 7 h-p
 **Estimate source:** `specs/EP-003-Sistema-RRPP/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: aplica en puerta las condiciones de captación de G-02 y mantiene una decisión sincronizada de acceso G-03. Riesgo: hora local manipulable o QR reutilizado causa cobros/accesos erróneos. Dependencias: US-012 emite la referencia y US-001 aporta el flujo de escaneo.
 **Uncertainty:** High
-**Predecessors:** US-012, US-001
+**Predecessors:** US-001, US-012
 
 #### Acceptance criteria
 **US-013-AC-01:** Al escanear un QR de lista, el sistema comparará la hora del servidor con el tramo y la zona horaria configurados para el evento.

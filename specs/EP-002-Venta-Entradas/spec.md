@@ -14,8 +14,8 @@ El cliente puede explorar los eventos disponibles de la discoteca, seleccionar s
 > Como cliente, quiero ver una lista de las próximas fiestas programadas, para decidir a qué evento quiero asistir.
 **User story (As a / I want / so that):** As an attendee, I want to browse upcoming synthetic events, so that I can choose an event before starting a reservation.
 
-**Priority:** Must
-**Estimate:** 4 h-p
+**Priority:** Should
+**Estimate:** 6 h-p
 **Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: permite iniciar el recorrido de compra autónoma de G-01. Riesgo: sin catálogo comprensible no se puede seleccionar una entrada. Dependencias: alimenta US-007; usa el catálogo ficticio ya previsto.
 **Uncertainty:** Low
@@ -62,7 +62,7 @@ Los eventos mostrados deben cargarse desde un catálogo de datos ficticios.
 **User story (As a / I want / so that):** As an attendee, I want to reserve a synthetic event ticket, so that I can receive a test QR for the simulated door flow.
 
 **Priority:** Must
-**Estimate:** 7 h-p
+**Estimate:** 8 h-p
 **Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: es el resultado esencial de compra autónoma de G-01 y produce la entrada que valida la puerta. Riesgo: errores de duplicación o emisión de QR inválidos bloquean el recorrido. Dependencias: requiere evento de US-006 y contrato QR consumido por US-001.
 **Uncertainty:** Medium
@@ -121,7 +121,7 @@ Existe una restricción estricta de no utilizar pasarelas de pago reales ni reco
 > Como cliente, quiero recibir mi entrada con el código QR por correo electrónico, para poder enseñarla en la puerta aunque cierre la página web.
 
 **Priority:** Should
-**Estimate:** 5 h-p
+**Estimate:** 4 h-p
 **Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: mejora la recuperación de la entrada, pero US-007 ya la muestra en pantalla. Riesgo: enviar a destinatarios reales infringiría la política de datos sintéticos. Dependencias: necesita una reserva confirmada de US-007 y un buzón de prueba controlado.
 **Uncertainty:** Medium
@@ -150,8 +150,8 @@ Se utilizará un servidor de correo en modo de prueba o datos sintéticos para e
 ### US-009 Consultar estado de la entrada (Validez)
 > Como cliente, quiero poder consultar si mi entrada sigue siendo válida o si ya ha sido utilizada, para tener seguridad de que podré acceder al local sin problemas.
 
-**Priority:** Could
-**Estimate:** 3 h-p
+**Priority:** Should
+**Estimate:** 4 h-p
 **Estimate source:** `specs/EP-002-Venta-Entradas/spec.md`, baseline declarada `requirements-v1-reviewed`; estimador y fecha de acuerdo pendientes.
 **Priority rationale:** Valor: aporta autoservicio para consultar el estado, pero la compra y validación base pueden funcionar sin esta pantalla. Riesgo: una lectura atrasada podría mostrar validez incorrecta. Dependencias: necesita la entrada de US-007 y el estado sincronizado por US-001.
 **Uncertainty:** Low
