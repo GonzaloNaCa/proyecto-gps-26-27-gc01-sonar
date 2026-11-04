@@ -1,7 +1,7 @@
 # proyecto-gps-26-27-gc01
 
 Proyecto académico de NightShift Software para diseñar y construir una plataforma web demostrable de venta simulada de entradas, atribución de RRPP y control de aforo para Grupo Velvet Nights S.L. Solo se usarán datos sintéticos; no se integran pagos reales.
-
+ 
 ## Equipo y organización
 
 El equipo y los roles declarados se documentan en [docs/organization/team-charter.md](docs/organization/team-charter.md). La capacidad de Sprint 1 está registrada en [docs/organization/capacity.md](docs/organization/capacity.md); los datos no confirmados están marcados como pendientes.
