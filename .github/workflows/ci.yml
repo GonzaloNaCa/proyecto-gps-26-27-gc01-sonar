@@ -1,0 +1,30 @@
+name: NightShift CI - Integración Continua
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  test:
+    name: Ejecución de Pruebas Unitarias y de Integración
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar entorno de Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar suite de pruebas de aceptación (unittest)
+        run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
