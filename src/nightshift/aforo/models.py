@@ -58,3 +58,21 @@ class EstadoAforo:
     ultima_actualizacion: datetime
     entradas_totales: int
     salidas_totales: int
+
+
+@dataclass
+class FranjaHoraria:
+    inicio: str  # formato ISO o HH:MM
+    fin: str     # formato ISO o HH:MM
+    total_entradas: int
+    porcentaje_del_total: float = 0.0
+
+
+@dataclass
+class HistorialAccesos:
+    id_sesion: str
+    es_vacio: bool
+    total_entradas_sesion: int
+    franjas: list[FranjaHoraria]
+    mensaje_estado: str
+

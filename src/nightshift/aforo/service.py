@@ -9,6 +9,8 @@ import uuid
 from .models import (
     CapacidadConfigurada,
     EstadoAforo,
+    FranjaHoraria,
+    HistorialAccesos,
     NivelAlerta,
     RegistroAcceso,
     TipoAcceso,
@@ -173,3 +175,71 @@ class GestorAforo:
                 entradas_totales=entradas_totales,
                 salidas_totales=salidas_totales,
             )
+
+    def obtener_historial_por_franja_horaria(self, intervalo_minutos: int = 60) -> HistorialAccesos:
+        """
+        Consulta el historial de accesos agrupados en intervalos de tiempo para la sesion actual (US-005).
+        Opera sobre una instantanea de los registros para evitar bloquear o degradar el contador en vivo.
+        """
+        with self._lock:
+            entradas_validas = [e for e in self._entradas if e.aplicado]
+
+        if not entradas_validas:
+            return HistorialAccesos(
+                id_sesion=self._config.id_sesion,
+                es_vacio=True,
+                total_entradas_sesion=0,
+                franjas=[],
+                mensaje_estado="Sin eventos de acceso registrados en la sesion actual.",
+            )
+
+        # Agrupar entradas por intervalo
+        grupos = {}
+        for entrada in entradas_validas:
+            ts = entrada.timestamp
+            minuto_bloque = (ts.minute // intervalo_minutos) * intervalo_minutos
+            inicio_dt = ts.replace(minute=minuto_bloque, second=0, microsecond=0)
+            fin_dt = datetime.fromtimestamp(inicio_dt.timestamp() + (intervalo_minutos * 60), tz=ts.tzinfo)
+            clave = (inicio_dt, fin_dt)
+            grupos[clave] = grupos.get(clave, 0) + 1
+
+        total_entradas = len(entradas_validas)
+        franjas_ordenadas = []
+        for (inicio_dt, fin_dt), count in sorted(grupos.items(), key=lambda x: x[0][0]):
+            porcentaje = round((count / total_entradas) * 100, 2) if total_entradas > 0 else 0.0
+            franjas_ordenadas.append(
+                FranjaHoraria(
+                    inicio=inicio_dt.strftime("%H:%M"),
+                    fin=fin_dt.strftime("%H:%M"),
+                    total_entradas=count,
+                    porcentaje_del_total=porcentaje,
+                )
+            )
+
+        return HistorialAccesos(
+            id_sesion=self._config.id_sesion,
+            es_vacio=False,
+            total_entradas_sesion=total_entradas,
+            franjas=franjas_ordenadas,
+            mensaje_estado=f"Historial generado con {len(franjas_ordenadas)} intervalos horarios para la sesion.",
+        )
+
+    def reiniciar_jornada_sesion(self, nuevo_id_sesion: Optional[str] = None):
+        """
+        Cierra y reinicia la jornada/sesion actual de noche, limpiando los registros temporales (US-005-AC-03).
+        """
+        with self._lock:
+            self._entradas.clear()
+            self._salidas.clear()
+            self._entradas_unicas_ids.clear()
+            self._salidas_unicas_ids.clear()
+            if nuevo_id_sesion:
+                self._config = CapacidadConfigurada(
+                    id_sesion=nuevo_id_sesion,
+                    capacidad_maxima=self._config.capacidad_maxima,
+                    aforo_inicial=0,
+                    fuente_autorizada=self._config.fuente_autorizada,
+                    zona_horaria=self._config.zona_horaria,
+                )
+            self._ultima_actualizacion = datetime.now(timezone.utc)
+
