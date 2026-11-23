@@ -7,10 +7,12 @@ import secrets
 from typing import Dict, List, Optional, Tuple
 
 from .models import (
+    AsistenteAtribuido,
     CondicionTramo,
     EnlaceInvitacion,
     ListaInvitados,
     PerfilRRPP,
+    ResumenComisionesRRPP,
 )
 
 
@@ -32,6 +34,8 @@ class GestorRRPP:
         self._listas: Dict[str, ListaInvitados] = {}
         self._enlaces_por_token: Dict[str, EnlaceInvitacion] = {}
         self._enlaces_por_lista: Dict[str, EnlaceInvitacion] = {}
+        self._asistentes_atribuidos: Dict[str, AsistenteAtribuido] = {}
+        self._tarifa_comision_aprobada: Optional[float] = None
 
     def registrar_perfil_rrpp(self, perfil: PerfilRRPP):
         """Registra un perfil sintético de RRPP en el sistema."""
@@ -129,3 +133,95 @@ class GestorRRPP:
             f"Accede aqui: {enlace.url_completa}"
         )
         return enlace.url_completa, texto_compartir
+
+    def configurar_tarifa_comision(self, tarifa: Optional[float]):
+        """
+        Configura la tarifa aprobada por administracion (€/asistente validado).
+        Si es None, la tarifa se considera pendiente de aprobacion (US-011-AC-02).
+        """
+        if tarifa is not None and tarifa < 0:
+            raise ValueError("La tarifa de comision no puede ser negativa")
+        self._tarifa_comision_aprobada = tarifa
+
+    def atribuir_asistente(
+        self,
+        id_ticket_o_asistente: str,
+        id_rrpp: str,
+        id_lista: str,
+        timestamp: Optional[datetime] = None,
+    ) -> AsistenteAtribuido:
+        """
+        Registra una inscripcion/compra atribuida al enlace del RRPP (US-011-AC-03).
+        No genera comision hasta que el asistente sea validado en la puerta.
+        """
+        ts = timestamp or datetime.now(timezone.utc)
+        if id_ticket_o_asistente in self._asistentes_atribuidos:
+            # Retorna el existente de forma idempotente
+            return self._asistentes_atribuidos[id_ticket_o_asistente]
+
+        asistente = AsistenteAtribuido(
+            id_ticket_o_asistente=id_ticket_o_asistente,
+            id_rrpp=id_rrpp,
+            id_lista=id_lista,
+            fecha_inscripcion=ts,
+            validado_en_puerta=False,
+        )
+        self._asistentes_atribuidos[id_ticket_o_asistente] = asistente
+        return asistente
+
+    def validar_asistente_en_puerta(
+        self,
+        id_ticket_o_asistente: str,
+        timestamp: Optional[datetime] = None,
+    ) -> bool:
+        """
+        US-011-AC-01 y AC-04: Marca el asistente como validado en puerta de forma reactiva e idempotente.
+        Retorna True si es la primera validacion; False si no estaba atribuido o ya fue validado antes.
+        """
+        ts = timestamp or datetime.now(timezone.utc)
+        if id_ticket_o_asistente not in self._asistentes_atribuidos:
+            return False
+
+        asistente = self._asistentes_atribuidos[id_ticket_o_asistente]
+        if asistente.validado_en_puerta:
+            # Idempotencia: una validacion duplicada no se cuenta dos veces
+            return False
+
+        asistente.validado_en_puerta = True
+        asistente.fecha_validacion = ts
+        return True
+
+    def consultar_comisiones_rrpp(self, id_rrpp: str) -> ResumenComisionesRRPP:
+        """
+        US-011: Consulta el resumen de asistentes validados y comisiones acumuladas.
+        """
+        perfil = self._perfiles_rrpp.get(id_rrpp)
+        nombre = perfil.nombre_publico if perfil else f"RRPP-{id_rrpp}"
+
+        atribuidos_rrpp = [a for a in self._asistentes_atribuidos.values() if a.id_rrpp == id_rrpp]
+        total_inscripciones = len(atribuidos_rrpp)
+        # Solo cuentan asistentes unicos con validado_en_puerta = True
+        validados_unicos = len([a for a in atribuidos_rrpp if a.validado_en_puerta])
+
+        if self._tarifa_comision_aprobada is not None:
+            tarifa_ok = True
+            comision_total = round(validados_unicos * self._tarifa_comision_aprobada, 2)
+            tarifa_valor = self._tarifa_comision_aprobada
+            mensaje = f"Comision calculada: {validados_unicos} asistentes validados a {tarifa_valor:.2f} €/persona."
+        else:
+            tarifa_ok = False
+            comision_total = None
+            tarifa_valor = None
+            mensaje = "Comision pendiente: Tarifa oficial aun no ratificada por Administracion."
+
+        return ResumenComisionesRRPP(
+            id_rrpp=id_rrpp,
+            nombre_rrpp=nombre,
+            inscripciones_totales=total_inscripciones,
+            asistentes_validados=validados_unicos,
+            tarifa_por_asistente=tarifa_valor,
+            tarifa_aprobada=tarifa_ok,
+            comision_simulada_total=comision_total,
+            mensaje_estado=mensaje,
+        )
+
