@@ -52,7 +52,7 @@ El catálogo consta de 16 historias de usuario aprobadas y sincronizadas entre l
 | **US-001** | SCRUM-9 | Escanear entrada con código QR | IT-001 | 8 h | Must | Ninguna | Jorge Vaquero (Tech Lead) |
 | **US-002** | SCRUM-10 | Visualizar contador de aforo en tiempo real | IT-001 | 5 h | Must | US-001 | Javier Montero (Scrum Master) |
 | **US-003** | SCRUM-11 | Registrar salida manual de un cliente | IT-001 | 4 h | Must | US-002 | Jaime Quijada (Developer) |
-| **US-006** | SCRUM-14 | Consultar cartelera de eventos | IT-002 | 6 h | Should | Ninguna | Jaime Quijada (Developer) |
+| **US-006** | SCRUM-14 | Consultar cartelera de eventos | IT-002 | 6 h | Should | Ninguna | Jorge Vaquero (Tech Lead) |  
 | **US-004** | SCRUM-12 | Cerrar puertas por emergencia o aforo superado | IT-002 | 6 h | Must | US-001, US-002 | Jorge Vaquero (Tech Lead) |
 | **US-007** | SCRUM-15 | Comprar entrada anticipada (Simulación) | IT-002 | 8 h | Must | US-006 | Gonzalo Naranjo (Product Owner) |
 | **US-008** | SCRUM-16 | Recibir entrada por correo electrónico | IT-003 | 4 h | Should | US-007 | Pablo Carrasco (DevOps / QA) |
