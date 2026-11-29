@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from nightshift.aforo.models import (
+    OccupancyAlertLevel,
+    OccupancySnapshot,
     OfflinePendingScan,
     ScanResult,
     ScanStatus,
@@ -194,3 +196,60 @@ class AforoService:
         """Indica si un codigo QR ya fue validado en puerta."""
         with self._lock:
             return qr_code in self._validated_qrs
+
+
+    def set_sync_status(self, is_synced: bool) -> None:
+        """Actualiza el estado de conectividad/sincronizacion de la fuente de aforo (US-002)."""
+        with self._lock:
+            self._is_synced = is_synced
+
+    def get_occupancy_snapshot(self, checked_at: datetime | None = None) -> OccupancySnapshot:
+        """Devuelve el contador de aforo sincronizado y las alertas aplicables (US-002)."""
+        now = checked_at or datetime.now(timezone.utc)
+        with self._lock:
+            validated = len(self._validated_qrs)
+            exits = len(self._confirmed_exits)
+            current = self._current_occupancy_unlocked()
+            ratio = current / self._max_capacity
+            is_confirmed = self._is_synced
+
+            if not is_confirmed:
+                alert_level = OccupancyAlertLevel.UNCONFIRMED
+                alert_text = "Dato de aforo no confirmado: fuente desactualizada."
+                alert_icon = "sync_problem"
+                sound_alert = False
+                entry_blocked = False
+            elif current >= self._max_capacity:
+                alert_level = OccupancyAlertLevel.FULL_100
+                alert_text = "Aforo completo (100%): escaneos bloqueados."
+                alert_icon = "block"
+                sound_alert = True
+                entry_blocked = True
+            elif ratio >= 0.90:
+                alert_level = OccupancyAlertLevel.WARNING_90
+                alert_text = "Advertencia: aforo igual o superior al 90%."
+                alert_icon = "warning"
+                sound_alert = False
+                entry_blocked = False
+            else:
+                alert_level = OccupancyAlertLevel.NORMAL
+                alert_text = "Aforo dentro de limites normales."
+                alert_icon = "check_circle"
+                sound_alert = False
+                entry_blocked = False
+
+            return OccupancySnapshot(
+                current_occupancy=current,
+                max_capacity=self._max_capacity,
+                validated_entries=validated,
+                confirmed_exits=exits,
+                occupancy_ratio=round(ratio, 4),
+                alert_level=alert_level,
+                alert_text=alert_text,
+                alert_icon=alert_icon,
+                blinking=False,
+                sound_alert=sound_alert,
+                entry_blocked=entry_blocked,
+                is_confirmed=is_confirmed,
+                updated_at=now,
+            )
