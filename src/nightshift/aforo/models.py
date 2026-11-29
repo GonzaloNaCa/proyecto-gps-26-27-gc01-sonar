@@ -75,3 +75,23 @@ class OccupancySnapshot:
     entry_blocked: bool
     is_confirmed: bool
     updated_at: datetime
+
+
+@dataclass(frozen=True)
+class ExitRecord:
+    """Registro interno de una salida manual confirmada (US-003)."""
+
+    request_id: str
+    recorded_at: datetime
+
+
+@dataclass(frozen=True)
+class ExitResult:
+    """Resultado de una solicitud de salida manual en puerta (US-003)."""
+
+    request_id: str
+    applied: bool
+    pending: bool
+    message: str
+    current_occupancy: int
+    recorded_at: datetime | None = None

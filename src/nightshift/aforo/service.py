@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from nightshift.aforo.models import (
+    ExitRecord,
+    ExitResult,
     OccupancyAlertLevel,
     OccupancySnapshot,
     OfflinePendingScan,
@@ -253,3 +255,61 @@ class AforoService:
                 is_confirmed=is_confirmed,
                 updated_at=now,
             )
+
+
+    def register_manual_exit(
+        self,
+        request_id: str,
+        recorded_at: datetime | None = None,
+        is_online: bool = True,
+    ) -> ExitResult:
+        """Registra una salida manual de forma idempotente sin permitir aforo negativo (US-003)."""
+        now = recorded_at or datetime.now(timezone.utc)
+        with self._lock:
+            current = self._current_occupancy_unlocked()
+            if not is_online:
+                return ExitResult(
+                    request_id=request_id,
+                    applied=False,
+                    pending=True,
+                    message="Salida pendiente de confirmacion por falta de conexion.",
+                    current_occupancy=current,
+                )
+
+            if request_id in self._confirmed_exits:
+                return ExitResult(
+                    request_id=request_id,
+                    applied=False,
+                    pending=False,
+                    message="Salida ya registrada previamente (solicitud idempotente).",
+                    current_occupancy=current,
+                    recorded_at=self._confirmed_exits[request_id],
+                )
+
+            if current <= 0:
+                return ExitResult(
+                    request_id=request_id,
+                    applied=False,
+                    pending=False,
+                    message="No se aplico la salida: el aforo actual ya es cero.",
+                    current_occupancy=0,
+                )
+
+            self._confirmed_exits[request_id] = now
+            new_occupancy = self._current_occupancy_unlocked()
+            return ExitResult(
+                request_id=request_id,
+                applied=True,
+                pending=False,
+                message="Salida registrada correctamente.",
+                current_occupancy=new_occupancy,
+                recorded_at=now,
+            )
+
+    def get_exit_log(self) -> list[ExitRecord]:
+        """Devuelve el registro interno de salidas confirmadas con su hora exacta (US-003)."""
+        with self._lock:
+            return [
+                ExitRecord(request_id=req_id, recorded_at=ts)
+                for req_id, ts in self._confirmed_exits.items()
+            ]
