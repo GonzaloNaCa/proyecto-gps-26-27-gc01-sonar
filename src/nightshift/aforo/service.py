@@ -1,0 +1,196 @@
+"""Servicio de control de accesos y aforo en tiempo real (EP-001)."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import threading
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from nightshift.aforo.models import (
+    OfflinePendingScan,
+    ScanResult,
+    ScanStatus,
+    SyntheticTicket,
+)
+
+_DEFAULT_HMAC_KEY = b"nightshift-synthetic-qr-key-v1"
+
+
+def compute_qr_signature(qr_code: str, event_id: str) -> str:
+    """Genera una firma determinista sintetica para verificar integridad del QR."""
+    payload = f"{qr_code}:{event_id}".encode("utf-8")
+    return hmac.new(_DEFAULT_HMAC_KEY, payload, hashlib.sha256).hexdigest()[:16]
+
+
+class AforoService:
+    """Gestiona la validacion de entradas QR y operaciones de puerta."""
+
+    def __init__(
+        self,
+        max_capacity: int = 200,
+        initial_occupancy: int = 0,
+        session_id: str = "SESSION-001",
+    ) -> None:
+        if max_capacity <= 0:
+            raise ValueError("La capacidad maxima configurada debe ser positiva.")
+        if initial_occupancy < 0 or initial_occupancy > max_capacity:
+            raise ValueError("El aforo inicial debe estar entre 0 y la capacidad maxima.")
+        self._lock = threading.Lock()
+        self._tickets: dict[str, SyntheticTicket] = {}
+        self._validated_qrs: dict[str, datetime] = {}
+        self._offline_queue: list[OfflinePendingScan] = []
+        self._max_capacity = max_capacity
+        self._initial_occupancy = initial_occupancy
+        self._session_id = session_id
+        self._is_synced = True
+        self._confirmed_exits: dict[str, datetime] = {}
+        self._emergency_active = False
+        self._emergency_updated_at: datetime | None = None
+        self._confirmed_devices: tuple[str, ...] = ()
+        self._unconfirmed_devices: tuple[str, ...] = ()
+
+    def register_ticket(
+        self,
+        qr_code: str,
+        event_id: str,
+        synthetic_holder_id: str,
+        signature: str | None = None,
+    ) -> SyntheticTicket:
+        """Registra una entrada sintetica valida para su escaneo en puerta (US-001)."""
+        sig = signature if signature is not None else compute_qr_signature(qr_code, event_id)
+        ticket = SyntheticTicket(
+            qr_code=qr_code,
+            event_id=event_id,
+            signature=sig,
+            synthetic_holder_id=synthetic_holder_id,
+        )
+        with self._lock:
+            self._tickets[qr_code] = ticket
+        return ticket
+
+    def seed_synthetic_tickets(self, count: int = 50, event_id: str = "EVT-SYN-001") -> list[SyntheticTicket]:
+        """Genera un lote de entradas sinteticas para pruebas de concurrencia (US-001)."""
+        return [
+            self.register_ticket(
+                qr_code=f"QR-SYN-{idx:04d}",
+                event_id=event_id,
+                synthetic_holder_id=f"USR-SYN-{idx:04d}",
+            )
+            for idx in range(1, count + 1)
+        ]
+
+    def _current_occupancy_unlocked(self) -> int:
+        return max(0, self._initial_occupancy + len(self._validated_qrs) - len(self._confirmed_exits))
+
+    def scan_qr(
+        self,
+        qr_code: str,
+        device_id: str = "DOOR-01",
+        is_online: bool = True,
+        scanned_at: datetime | None = None,
+    ) -> ScanResult:
+        """Valida un codigo QR en puerta evitando duplicados y falsificaciones (US-001)."""
+        now = scanned_at or datetime.now(timezone.utc)
+        if not qr_code or not qr_code.strip():
+            return ScanResult(
+                qr_code=qr_code,
+                status=ScanStatus.INVALID,
+                message="Codigo QR ilegible o vacio. Intente escanear de nuevo.",
+                icon="error",
+                admitted=False,
+            )
+
+        with self._lock:
+            if self._emergency_active:
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.EMERGENCY_SUSPENDED,
+                    message="Accesos Suspendidos por cierre de emergencia.",
+                    icon="lock",
+                    admitted=False,
+                    recoverable=False,
+                )
+
+            if not is_online:
+                self._offline_queue.append(
+                    OfflinePendingScan(qr_code=qr_code, device_id=device_id, attempted_at=now)
+                )
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.PENDING_OFFLINE,
+                    message="Sin conexion: intento registrado como pendiente hasta confirmar unicidad.",
+                    icon="clock",
+                    admitted=False,
+                )
+
+            ticket = self._tickets.get(qr_code)
+            if ticket is None:
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.INVALID,
+                    message="Codigo QR desconocido. Verifique la entrada e intente de nuevo.",
+                    icon="error",
+                    admitted=False,
+                )
+
+            expected_sig = compute_qr_signature(ticket.qr_code, ticket.event_id)
+            if not hmac.compare_digest(ticket.signature, expected_sig):
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.INVALID,
+                    message="Codigo QR alterado o no autentico. Acceso denegado.",
+                    icon="error",
+                    admitted=False,
+                )
+
+            if qr_code in self._validated_qrs:
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.DUPLICATE,
+                    message="Entrada Duplicada: este codigo QR ya fue utilizado.",
+                    icon="warning",
+                    admitted=False,
+                )
+
+            if self._current_occupancy_unlocked() >= self._max_capacity:
+                return ScanResult(
+                    qr_code=qr_code,
+                    status=ScanStatus.CAPACITY_FULL,
+                    message="Aforo completo (100%): nuevos accesos bloqueados temporalmente.",
+                    icon="stop",
+                    admitted=False,
+                )
+
+            self._validated_qrs[qr_code] = now
+            return ScanResult(
+                qr_code=qr_code,
+                status=ScanStatus.PERMITTED,
+                message="Acceso Permitido",
+                icon="check",
+                admitted=True,
+                validated_at=now,
+            )
+
+    def sync_offline_scans(self, synced_at: datetime | None = None) -> list[ScanResult]:
+        """Sincroniza intentos offline confirmando como maximo una entrada por QR (US-001)."""
+        with self._lock:
+            pending = list(self._offline_queue)
+            self._offline_queue.clear()
+
+        results: list[ScanResult] = []
+        for item in pending:
+            results.append(
+                self.scan_qr(
+                    qr_code=item.qr_code,
+                    device_id=item.device_id,
+                    is_online=True,
+                    scanned_at=synced_at or item.attempted_at,
+                )
+            )
+        return results
+
+    def is_qr_validated(self, qr_code: str) -> bool:
+        """Indica si un codigo QR ya fue validado en puerta."""
+        with self._lock:
+            return qr_code in self._validated_qrs

@@ -1,0 +1,49 @@
+"""Modelos de datos para el modulo de control de accesos y aforo (EP-001)."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+
+
+class ScanStatus(str, Enum):
+    """Resultado posible al escanear un codigo QR en puerta (US-001)."""
+
+    PERMITTED = "Acceso Permitido"
+    DUPLICATE = "Entrada Duplicada"
+    PENDING_OFFLINE = "Pendiente de Confirmacion (Sin Conexion)"
+    INVALID = "QR Invalido o Alterado"
+    CAPACITY_FULL = "Aforo Completo"
+    EMERGENCY_SUSPENDED = "Accesos Suspendidos"
+
+
+@dataclass(frozen=True)
+class SyntheticTicket:
+    """Representa una entrada sintetica sin datos personales (US-001)."""
+
+    qr_code: str
+    event_id: str
+    signature: str
+    synthetic_holder_id: str
+
+
+@dataclass(frozen=True)
+class ScanResult:
+    """Resultado accesible de una validacion de QR en puerta (US-001)."""
+
+    qr_code: str
+    status: ScanStatus
+    message: str
+    icon: str
+    admitted: bool
+    validated_at: datetime | None = None
+    recoverable: bool = True
+
+
+@dataclass(frozen=True)
+class OfflinePendingScan:
+    """Intento de escaneo almacenado localmente sin conexion (US-001)."""
+
+    qr_code: str
+    device_id: str
+    attempted_at: datetime
