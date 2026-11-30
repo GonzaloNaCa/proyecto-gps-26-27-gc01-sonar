@@ -47,3 +47,51 @@ class OfflinePendingScan:
     qr_code: str
     device_id: str
     attempted_at: datetime
+
+
+class OccupancyAlertLevel(str, Enum):
+    """Niveles de alerta del contador de aforo en tiempo real (US-002)."""
+
+    NORMAL = "NORMAL"
+    WARNING_90 = "ADVERTENCIA_90"
+    FULL_100 = "AFORO_COMPLETO"
+    UNCONFIRMED = "DATO_NO_CONFIRMADO"
+
+
+@dataclass(frozen=True)
+class OccupancySnapshot:
+    """Estado sincronizado del aforo de la sala (US-002)."""
+
+    current_occupancy: int
+    max_capacity: int
+    validated_entries: int
+    confirmed_exits: int
+    occupancy_ratio: float
+    alert_level: OccupancyAlertLevel
+    alert_text: str
+    alert_icon: str
+    blinking: bool
+    sound_alert: bool
+    entry_blocked: bool
+    is_confirmed: bool
+    updated_at: datetime
+
+
+@dataclass(frozen=True)
+class ExitRecord:
+    """Registro interno de una salida manual confirmada (US-003)."""
+
+    request_id: str
+    recorded_at: datetime
+
+
+@dataclass(frozen=True)
+class ExitResult:
+    """Resultado de una solicitud de salida manual en puerta (US-003)."""
+
+    request_id: str
+    applied: bool
+    pending: bool
+    message: str
+    current_occupancy: int
+    recorded_at: datetime | None = None
