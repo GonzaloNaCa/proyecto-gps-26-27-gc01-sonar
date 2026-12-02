@@ -1,0 +1,92 @@
+"""Servicio de enlaces de invitacion, listas dinamicas y comisiones RRPP (EP-003)."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import threading
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+from nightshift.rrpp.models import (
+    GuestList,
+    InvitationLinkResult,
+    RRPPTimeWindow,
+)
+
+_RRPP_HMAC_KEY = b"nightshift-rrpp-synthetic-key-v1"
+_BASE_INVITE_URL = "https://velvetnights.synthetic.local/lista"
+_SYNTHETIC_PREFIX = "SYN-USR-"
+
+
+def _sign_token(raw: str) -> str:
+    return hmac.new(_RRPP_HMAC_KEY, raw.encode("utf-8"), hashlib.sha256).hexdigest()[:12].upper()
+
+
+class RRPPService:
+    """Gestiona listas de RRPP, inscripciones, validacion en puerta y comisiones."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._lists: dict[str, GuestList] = {}
+        self._counter = 0
+        self._registrations_by_key: dict[tuple[str, str, str], object] = {}
+        self._registrations_by_qr: dict[str, object] = {}
+        self._used_list_qrs: set[str] = set()
+        self._attributed_qrs: dict[str, str] = {}
+        self._validated_qrs_by_rrpp: dict[str, set[str]] = {}
+
+    def create_guest_list(
+        self,
+        actor_role: str,
+        rrpp_synthetic_id: str,
+        event_id: str,
+        windows: list[RRPPTimeWindow],
+        fallback_price: float | None,
+        timezone_name: str | None = "Europe/Madrid",
+    ) -> InvitationLinkResult:
+        """Crea una lista de RRPP con enlace unico firmado sin exponer PII (US-010)."""
+        if actor_role.upper() != "RRPP":
+            return InvitationLinkResult(
+                success=False,
+                message="Acceso denegado: solo el rol RRPP puede generar enlaces de invitacion.",
+            )
+        if not event_id or not windows or fallback_price is None or fallback_price < 0:
+            return InvitationLinkResult(
+                success=False,
+                message="Faltan datos obligatorios: evento, tramos horarios y precio configurado.",
+            )
+        if any(w.price < 0 or not w.label for w in windows):
+            return InvitationLinkResult(
+                success=False,
+                message="Cada tramo horario debe tener etiqueta y precio valido.",
+            )
+
+        with self._lock:
+            self._counter += 1
+            raw_id = f"{rrpp_synthetic_id}:{event_id}:{self._counter}"
+            sig = _sign_token(raw_id)
+            token = f"RRPP-{self._counter:04d}-{sig}"
+            url = f"{_BASE_INVITE_URL}?ref={token}"
+            guest_list = GuestList(
+                token=token,
+                invitation_url=url,
+                rrpp_synthetic_id=rrpp_synthetic_id,
+                event_id=event_id,
+                windows=tuple(sorted(windows, key=lambda w: w.cutoff_time)),
+                fallback_price=fallback_price,
+                timezone_name=timezone_name,
+                is_open=True,
+            )
+            self._lists[token] = guest_list
+
+        return InvitationLinkResult(
+            success=True,
+            message="Lista publicada y enlace unico generado.",
+            guest_list=guest_list,
+            manual_copy_fallback=url,
+        )
+
+    def verify_invitation_token(self, token: str) -> GuestList | None:
+        """Verifica si un enlace/token de RRPP existe y no fue alterado (US-010)."""
+        with self._lock:
+            return self._lists.get(token)
