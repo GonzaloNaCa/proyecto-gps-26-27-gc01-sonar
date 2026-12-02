@@ -4,14 +4,29 @@ from __future__ import annotations
 import hashlib
 import hmac
 import threading
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+_FALLBACK_TIMEZONES: dict[str, tzinfo] = {
+    "UTC": timezone.utc,
+    "Europe/Madrid": timezone(timedelta(hours=1)),
+}
+
+
+def _resolve_timezone(timezone_name: str) -> tzinfo | None:
+    """Resuelve la zona horaria IANA con respaldo para entornos Windows sin tzdata."""
+    try:
+        return ZoneInfo(timezone_name)
+    except ZoneInfoNotFoundError:
+        return _FALLBACK_TIMEZONES.get(timezone_name)
+
 from nightshift.aforo.models import (
+    AccessHistoryReport,
     DoorEmergencyState,
     EmergencyActionResult,
     ExitRecord,
     ExitResult,
+    HourlyAccessBucket,
     OccupancyAlertLevel,
     OccupancySnapshot,
     OfflinePendingScan,
@@ -405,3 +420,95 @@ class AforoService:
                 message="Actividad normal reanudada.",
                 state=self._build_emergency_state_unlocked(),
             )
+
+
+    def get_hourly_access_history(
+        self,
+        timezone_name: str | None = "Europe/Madrid",
+        is_available: bool = True,
+    ) -> AccessHistoryReport:
+        """Agrupa las entradas validadas de la sesion actual en franjas de 60 minutos (US-005)."""
+        if not is_available:
+            return AccessHistoryReport(
+                session_id=self._session_id,
+                timezone_name=timezone_name,
+                status="UNAVAILABLE",
+                message="Historial no disponible temporalmente. Reintente mas tarde.",
+                buckets=(),
+                total_entries=0,
+                is_empty=True,
+                is_confirmed=False,
+            )
+
+        if not timezone_name:
+            return AccessHistoryReport(
+                session_id=self._session_id,
+                timezone_name=None,
+                status="TIMEZONE_PENDING",
+                message="Zona horaria no configurada: intervalo pendiente de configuracion.",
+                buckets=(),
+                total_entries=0,
+                is_empty=True,
+                is_confirmed=False,
+            )
+
+        tz = _resolve_timezone(timezone_name)
+        if tz is None:
+            return AccessHistoryReport(
+                session_id=self._session_id,
+                timezone_name=timezone_name,
+                status="TIMEZONE_INVALID",
+                message="Zona horaria invalida.",
+                buckets=(),
+                total_entries=0,
+                is_empty=True,
+                is_confirmed=False,
+            )
+
+        with self._lock:
+            timestamps = list(self._validated_qrs.values())
+            session_id = self._session_id
+
+        if not timestamps:
+            return AccessHistoryReport(
+                session_id=session_id,
+                timezone_name=timezone_name,
+                status="EMPTY",
+                message="Todavia no hay accesos registrados en la sesion actual.",
+                buckets=(),
+                total_entries=0,
+                is_empty=True,
+                is_confirmed=True,
+            )
+
+        counts: dict[tuple[int, int, int, int], tuple[str, int]] = {}
+        for ts in timestamps:
+            local_ts = ts.astimezone(tz)
+            bucket_key = (local_ts.year, local_ts.month, local_ts.day, local_ts.hour)
+            label = f"{local_ts.strftime('%H')}:00-{local_ts.strftime('%H')}:59"
+            _, prev_count = counts.get(bucket_key, (label, 0))
+            counts[bucket_key] = (label, prev_count + 1)
+
+        buckets = tuple(
+            HourlyAccessBucket(hour_label=counts[key][0], count=counts[key][1])
+            for key in sorted(counts)
+        )
+        return AccessHistoryReport(
+            session_id=session_id,
+            timezone_name=timezone_name,
+            status="OK",
+            message="Historial de accesos por franja horaria actualizado.",
+            buckets=buckets,
+            total_entries=len(timestamps),
+            is_empty=False,
+            is_confirmed=True,
+        )
+
+    def close_session(self, next_session_id: str) -> None:
+        """Cierra la jornada actual y reinicia los datos de la sesion nocturna (US-005)."""
+        with self._lock:
+            self._validated_qrs.clear()
+            self._confirmed_exits.clear()
+            self._offline_queue.clear()
+            self._initial_occupancy = 0
+            self._session_id = next_session_id

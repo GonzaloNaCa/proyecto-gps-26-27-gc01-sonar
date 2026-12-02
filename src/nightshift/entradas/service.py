@@ -6,11 +6,13 @@ import threading
 from datetime import datetime, timezone
 
 from nightshift.entradas.models import (
+    EmailDeliveryStatus,
     EventCatalogResponse,
     EventItem,
     PurchaseResult,
     PurchaseStatus,
     PurchasedTicket,
+    TicketEmailDelivery,
     TicketType,
 )
 
@@ -195,3 +197,73 @@ class EntradasService:
                 message="Reserva simulada confirmada correctamente.",
                 ticket=ticket,
             )
+
+
+    def set_mail_service_availability(self, available: bool) -> None:
+        """Simula disponibilidad del servidor de correo de prueba (US-008)."""
+        with self._lock:
+            self._mail_service_available = available
+
+    def send_ticket_email(
+        self,
+        locator: str,
+        target_mailbox: str | None = None,
+    ) -> TicketEmailDelivery:
+        """Envia la entrada confirmada unicamente al buzon sintetico configurado (US-008)."""
+        recipient = target_mailbox or self._test_mailbox
+        with self._lock:
+            ticket = self._tickets_by_locator.get(locator)
+            if not isinstance(ticket, PurchasedTicket):
+                return TicketEmailDelivery(
+                    locator=locator,
+                    recipient_mailbox=recipient,
+                    subject="",
+                    body_summary="",
+                    qr_payload="",
+                    status=EmailDeliveryStatus.TICKET_NOT_FOUND,
+                    message="No existe una reserva confirmada para ese localizador.",
+                )
+
+            if recipient != self._test_mailbox:
+                return TicketEmailDelivery(
+                    locator=locator,
+                    recipient_mailbox=recipient,
+                    subject="",
+                    body_summary="",
+                    qr_payload="",
+                    status=EmailDeliveryStatus.REJECTED_NON_SYNTHETIC,
+                    message="Envio bloqueado: solo se permite el buzon sintetico de prueba configurado.",
+                )
+
+            event = self._events[ticket.event_id]
+            subject = f"Tu entrada sintetica para {event.name} ({ticket.locator})"
+            body = (
+                f"Evento: {event.name} | Fecha: {event.starts_at.isoformat()} | "
+                f"Tipo: {ticket.ticket_type.value} | Localizador: {ticket.locator}"
+            )
+
+            if not self._mail_service_available:
+                return TicketEmailDelivery(
+                    locator=locator,
+                    recipient_mailbox=self._test_mailbox,
+                    subject=subject,
+                    body_summary=body,
+                    qr_payload=ticket.qr_code,
+                    status=EmailDeliveryStatus.PENDING_SERVICE_UNAVAILABLE,
+                    message=(
+                        "Servicio de correo de prueba no disponible. "
+                        "Tu reserva y QR siguen visibles en pantalla."
+                    ),
+                )
+
+            delivery = TicketEmailDelivery(
+                locator=locator,
+                recipient_mailbox=self._test_mailbox,
+                subject=subject,
+                body_summary=body,
+                qr_payload=ticket.qr_code,
+                status=EmailDeliveryStatus.SENT,
+                message="Entrada enviada al buzon sintetico de prueba.",
+            )
+            self._email_deliveries[locator] = delivery
+            return delivery

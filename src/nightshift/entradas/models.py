@@ -68,3 +68,25 @@ class PurchaseResult:
     message: str
     ticket: PurchasedTicket | None = None
     can_retry: bool = False
+
+
+class EmailDeliveryStatus(str, Enum):
+    """Estado del envio de entrada al buzon sintetico de prueba (US-008)."""
+
+    SENT = "SENT"
+    PENDING_SERVICE_UNAVAILABLE = "PENDING_SERVICE_UNAVAILABLE"
+    REJECTED_NON_SYNTHETIC = "REJECTED_NON_SYNTHETIC"
+    TICKET_NOT_FOUND = "TICKET_NOT_FOUND"
+
+
+@dataclass(frozen=True)
+class TicketEmailDelivery:
+    """Registro de envio de correo sintetico de entrada (US-008)."""
+
+    locator: str
+    recipient_mailbox: str
+    subject: str
+    body_summary: str
+    qr_payload: str
+    status: EmailDeliveryStatus
+    message: str
