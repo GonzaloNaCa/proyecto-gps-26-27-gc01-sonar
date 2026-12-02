@@ -8,6 +8,10 @@ from datetime import datetime, timezone
 from nightshift.entradas.models import (
     EventCatalogResponse,
     EventItem,
+    PurchaseResult,
+    PurchaseStatus,
+    PurchasedTicket,
+    TicketType,
 )
 
 _SYNTHETIC_PREFIX = "SYN-USR-"
@@ -116,3 +120,78 @@ class EntradasService:
             message="Cartelera cargada correctamente.",
             can_retry=False,
         )
+
+
+    def purchase_ticket(
+        self,
+        request_id: str,
+        event_id: str,
+        synthetic_identity: str,
+        ticket_type: TicketType,
+        rrpp_token: str | None = None,
+        valid_rrpp_tokens: set[str] | None = None,
+        simulate_failure: bool = False,
+        purchased_at: datetime | None = None,
+    ) -> PurchaseResult:
+        """Simula una compra anticipada idempotente usando solo identidades sinteticas (US-007)."""
+        now = purchased_at or datetime.now(timezone.utc)
+        if not _is_synthetic_identity(synthetic_identity):
+            return PurchaseResult(
+                status=PurchaseStatus.REJECTED_PII,
+                message="Solo se admiten identidades sinteticas de prueba (prefijo SYN-USR-).",
+                can_retry=False,
+            )
+
+        with self._lock:
+            existing = self._purchases_by_request.get(request_id)
+            if isinstance(existing, PurchasedTicket):
+                return PurchaseResult(
+                    status=PurchaseStatus.CONFIRMED,
+                    message="Reserva ya confirmada anteriormente (resultado idempotente).",
+                    ticket=existing,
+                )
+
+            event = self._events.get(event_id)
+            if event is None or not event.available:
+                return PurchaseResult(
+                    status=PurchaseStatus.EVENT_UNAVAILABLE,
+                    message="El evento seleccionado ya no esta disponible. Elija otro evento.",
+                    can_retry=False,
+                )
+
+            if simulate_failure:
+                return PurchaseResult(
+                    status=PurchaseStatus.FAILED,
+                    message="Fallo en la simulacion de reserva. Puede reintentar sin duplicados.",
+                    can_retry=True,
+                )
+
+            attributed_token = (
+                rrpp_token
+                if rrpp_token and valid_rrpp_tokens and rrpp_token in valid_rrpp_tokens
+                else None
+            )
+            digest = hashlib.sha256(
+                f"{request_id}:{event_id}:{synthetic_identity}".encode("utf-8")
+            ).hexdigest()
+            locator = f"LOC-{digest[:8].upper()}"
+            qr_code = f"QR-TKT-{digest[8:20].upper()}"
+            price = event.vip_price if ticket_type == TicketType.VIP else event.general_price
+
+            ticket = PurchasedTicket(
+                locator=locator,
+                qr_code=qr_code,
+                event_id=event_id,
+                synthetic_identity=synthetic_identity,
+                ticket_type=ticket_type,
+                price=price,
+                rrpp_token=attributed_token,
+                created_at=now,
+            )
+            self._purchases_by_request[request_id] = ticket
+            self._tickets_by_locator[locator] = ticket
+            return PurchaseResult(
+                status=PurchaseStatus.CONFIRMED,
+                message="Reserva simulada confirmada correctamente.",
+                ticket=ticket,
+            )
