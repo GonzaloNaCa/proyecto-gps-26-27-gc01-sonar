@@ -127,3 +127,25 @@ class EmergencyActionResult:
     success: bool
     message: str
     state: DoorEmergencyState
+
+
+@dataclass(frozen=True)
+class HourlyAccessBucket:
+    """Agrupacion de entradas validadas en una franja de 60 minutos (US-005)."""
+
+    hour_label: str
+    count: int
+
+
+@dataclass(frozen=True)
+class AccessHistoryReport:
+    """Informe de accesos por franja horaria de la sesion actual (US-005)."""
+
+    session_id: str
+    timezone_name: str | None
+    status: str
+    message: str
+    buckets: tuple[HourlyAccessBucket, ...]
+    total_entries: int
+    is_empty: bool
+    is_confirmed: bool
