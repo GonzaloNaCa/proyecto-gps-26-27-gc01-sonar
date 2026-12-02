@@ -95,3 +95,35 @@ class ExitResult:
     message: str
     current_occupancy: int
     recorded_at: datetime | None = None
+
+
+class UserRole(str, Enum):
+    """Roles autorizados para operaciones de control de acceso (US-004)."""
+
+    ASISTENTE = "ASISTENTE"
+    RRPP = "RRPP"
+    PUERTA = "PUERTA"
+    GERENTE = "GERENTE"
+    ADMIN = "ADMIN"
+
+
+@dataclass(frozen=True)
+class DoorEmergencyState:
+    """Estado global del cierre de emergencia en puerta (US-004)."""
+
+    active: bool
+    banner_text: str
+    banner_icon: str
+    camera_blocked: bool
+    confirmed_devices: tuple[str, ...] = field(default_factory=tuple)
+    unconfirmed_devices: tuple[str, ...] = field(default_factory=tuple)
+    updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class EmergencyActionResult:
+    """Resultado de activar o revertir el cierre de emergencia (US-004)."""
+
+    success: bool
+    message: str
+    state: DoorEmergencyState
