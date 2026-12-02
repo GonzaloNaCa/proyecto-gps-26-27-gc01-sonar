@@ -9,6 +9,9 @@ from nightshift.vip.models import (
     BottleProduct,
     BottleSelectionSummary,
     OrderLine,
+    PaymentSimulationResult,
+    SharedPaymentSession,
+    SplitPaymentStatus,
     TableMapSnapshot,
     TableReservationResult,
     TableStatus,
@@ -188,4 +191,161 @@ class VipService:
             min_spend=table.min_spend,
             meets_minimum=total >= table.min_spend,
             remaining_to_minimum=remaining,
+        )
+
+
+    def create_shared_payment(
+        self,
+        table_id: str,
+        num_friends: int,
+        created_at: datetime | None = None,
+    ) -> SharedPaymentSession:
+        """Crea un enlace de pago fraccionado a partes iguales con caducidad de 24h (US-016)."""
+        if num_friends <= 0:
+            raise ValueError("El numero de amigos debe ser al menos 1.")
+        now = created_at or datetime.now(timezone.utc)
+        with self._lock:
+            if table_id not in self._tables:
+                raise KeyError(f"Mesa desconocida: {table_id}")
+            summary = self._build_bottle_summary_unlocked(table_id)
+            total_amount = summary.total_amount if summary.total_amount > 0 else summary.min_spend
+            share = round(total_amount / num_friends, 2)
+            token = "PAY-" + hashlib.sha256(
+                f"{table_id}:{num_friends}:{now.isoformat()}".encode("utf-8")
+            ).hexdigest()[:10].upper()
+            expires = now + timedelta(hours=24)
+
+            table = self._tables[table_id]
+            self._tables[table_id] = VipTable(
+                table_id=table.table_id,
+                zone_name=table.zone_name,
+                row=table.row,
+                col=table.col,
+                min_spend=table.min_spend,
+                max_people=table.max_people,
+                status=TableStatus.PENDING_PAYMENT,
+                status_icon="hourglass",
+                reserved_by=table.reserved_by,
+            )
+
+            state: dict[str, object] = {
+                "share_token": token,
+                "share_url": f"{_BASE_SHARE_URL}/{token}",
+                "table_id": table_id,
+                "total_amount": round(total_amount, 2),
+                "num_friends": num_friends,
+                "share_per_friend": share,
+                "paid_amount": 0.0,
+                "paid_participants": [],
+                "created_at": now,
+                "expires_at": expires,
+            }
+            self._payment_sessions[token] = state
+            return self._snapshot_payment_unlocked(state, now)
+
+    def simulate_participant_payment(
+        self,
+        share_token: str,
+        participant_id: str,
+        amount: float,
+        paid_at: datetime | None = None,
+    ) -> PaymentSimulationResult:
+        """Simula el pago de un amigo controlando exceso de importe y expiracion 24h (US-016)."""
+        now = paid_at or datetime.now(timezone.utc)
+        with self._lock:
+            state = self._payment_sessions.get(share_token)
+            if state is None:
+                return PaymentSimulationResult(
+                    success=False,
+                    message="Enlace de pago compartido no encontrado.",
+                )
+
+            expires_at: datetime = state["expires_at"]  # type: ignore[assignment]
+            if now > expires_at:
+                snap = self._snapshot_payment_unlocked(state, now)
+                return PaymentSimulationResult(
+                    success=False,
+                    message="El enlace de pago compartido ha expirado tras 24 horas.",
+                    session=snap,
+                )
+
+            paid_participants: list[str] = state["paid_participants"]  # type: ignore[assignment]
+            if participant_id in paid_participants:
+                snap = self._snapshot_payment_unlocked(state, now)
+                return PaymentSimulationResult(
+                    success=False,
+                    message="Este participante ya completo su pago.",
+                    session=snap,
+                )
+
+            total_amount: float = state["total_amount"]  # type: ignore[assignment]
+            paid_amount: float = state["paid_amount"]  # type: ignore[assignment]
+            num_friends: int = state["num_friends"]  # type: ignore[assignment]
+            share_per_friend: float = state["share_per_friend"]  # type: ignore[assignment]
+
+            is_last = len(paid_participants) == num_friends - 1
+            expected_max = round(total_amount - paid_amount, 2) if is_last else share_per_friend
+            if amount <= 0 or round(amount, 2) > round(expected_max + 0.01, 2):
+                snap = self._snapshot_payment_unlocked(state, now)
+                return PaymentSimulationResult(
+                    success=False,
+                    message=f"Importe invalido: no puede superar su parte ({expected_max:.2f} EUR).",
+                    session=snap,
+                )
+
+            new_paid = round(min(total_amount, paid_amount + amount), 2)
+            state["paid_amount"] = new_paid
+            paid_participants.append(participant_id)
+
+            snap = self._snapshot_payment_unlocked(state, now)
+            if snap.status == SplitPaymentStatus.CONFIRMED:
+                table_id: str = state["table_id"]  # type: ignore[assignment]
+                table = self._tables[table_id]
+                self._tables[table_id] = VipTable(
+                    table_id=table.table_id,
+                    zone_name=table.zone_name,
+                    row=table.row,
+                    col=table.col,
+                    min_spend=table.min_spend,
+                    max_people=table.max_people,
+                    status=TableStatus.OCCUPIED,
+                    status_icon="check_circle",
+                    reserved_by=table.reserved_by,
+                )
+
+            return PaymentSimulationResult(
+                success=True,
+                message="Pago simulado registrado correctamente.",
+                session=snap,
+            )
+
+    def _snapshot_payment_unlocked(
+        self, state: dict[str, object], ref_time: datetime
+    ) -> SharedPaymentSession:
+        total_amount: float = state["total_amount"]  # type: ignore[assignment]
+        paid_amount: float = state["paid_amount"]  # type: ignore[assignment]
+        expires_at: datetime = state["expires_at"]  # type: ignore[assignment]
+        paid_participants: list[str] = state["paid_participants"]  # type: ignore[assignment]
+        progress = round((paid_amount / total_amount) * 100.0, 2) if total_amount > 0 else 100.0
+        if progress >= 100.0:
+            status = SplitPaymentStatus.CONFIRMED
+            progress = 100.0
+        elif ref_time > expires_at:
+            status = SplitPaymentStatus.EXPIRED
+        else:
+            status = SplitPaymentStatus.IN_PROGRESS
+
+        return SharedPaymentSession(
+            share_token=state["share_token"],  # type: ignore[arg-type]
+            share_url=state["share_url"],  # type: ignore[arg-type]
+            table_id=state["table_id"],  # type: ignore[arg-type]
+            total_amount=total_amount,
+            num_friends=state["num_friends"],  # type: ignore[arg-type]
+            share_per_friend=state["share_per_friend"],  # type: ignore[arg-type]
+            paid_amount=paid_amount,
+            progress_percent=progress,
+            status=status,
+            paid_participants=tuple(paid_participants),
+            created_at=state["created_at"],  # type: ignore[arg-type]
+            expires_at=expires_at,
         )
