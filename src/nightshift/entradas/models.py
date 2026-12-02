@@ -90,3 +90,22 @@ class TicketEmailDelivery:
     qr_payload: str
     status: EmailDeliveryStatus
     message: str
+
+
+class TicketValidityState(str, Enum):
+    """Estado observable de validez de una entrada (US-009)."""
+
+    VALID = "Valida"
+    USED = "Ya Utilizada"
+    UNCONFIRMED = "No Confirmada"
+
+
+@dataclass(frozen=True)
+class TicketValidityReport:
+    """Respuesta de consulta en Mis Entradas (US-009)."""
+
+    locator: str
+    state: TicketValidityState
+    icon: str
+    message: str
+    can_retry: bool = False
