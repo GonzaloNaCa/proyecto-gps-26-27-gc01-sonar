@@ -95,3 +95,57 @@ class ExitResult:
     message: str
     current_occupancy: int
     recorded_at: datetime | None = None
+
+
+class UserRole(str, Enum):
+    """Roles autorizados para operaciones de control de acceso (US-004)."""
+
+    ASISTENTE = "ASISTENTE"
+    RRPP = "RRPP"
+    PUERTA = "PUERTA"
+    GERENTE = "GERENTE"
+    ADMIN = "ADMIN"
+
+
+@dataclass(frozen=True)
+class DoorEmergencyState:
+    """Estado global del cierre de emergencia en puerta (US-004)."""
+
+    active: bool
+    banner_text: str
+    banner_icon: str
+    camera_blocked: bool
+    confirmed_devices: tuple[str, ...] = field(default_factory=tuple)
+    unconfirmed_devices: tuple[str, ...] = field(default_factory=tuple)
+    updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class EmergencyActionResult:
+    """Resultado de activar o revertir el cierre de emergencia (US-004)."""
+
+    success: bool
+    message: str
+    state: DoorEmergencyState
+
+
+@dataclass(frozen=True)
+class HourlyAccessBucket:
+    """Agrupacion de entradas validadas en una franja de 60 minutos (US-005)."""
+
+    hour_label: str
+    count: int
+
+
+@dataclass(frozen=True)
+class AccessHistoryReport:
+    """Informe de accesos por franja horaria de la sesion actual (US-005)."""
+
+    session_id: str
+    timezone_name: str | None
+    status: str
+    message: str
+    buckets: tuple[HourlyAccessBucket, ...]
+    total_entries: int
+    is_empty: bool
+    is_confirmed: bool
