@@ -76,3 +76,38 @@ class BottleSelectionSummary:
     min_spend: float
     meets_minimum: bool
     remaining_to_minimum: float
+
+
+class SplitPaymentStatus(str, Enum):
+    """Estado del pago fraccionado de una reserva VIP (US-016)."""
+
+    IN_PROGRESS = "En Progreso"
+    CONFIRMED = "Confirmada"
+    EXPIRED = "Expirada"
+
+
+@dataclass(frozen=True)
+class SharedPaymentSession:
+    """Sesion de pago compartido generada para un grupo (US-016)."""
+
+    share_token: str
+    share_url: str
+    table_id: str
+    total_amount: float
+    num_friends: int
+    share_per_friend: float
+    paid_amount: float
+    progress_percent: float
+    status: SplitPaymentStatus
+    paid_participants: tuple[str, ...]
+    created_at: datetime
+    expires_at: datetime
+
+
+@dataclass(frozen=True)
+class PaymentSimulationResult:
+    """Resultado de simular el pago de una parte por un participante (US-016)."""
+
+    success: bool
+    message: str
+    session: SharedPaymentSession | None = None
