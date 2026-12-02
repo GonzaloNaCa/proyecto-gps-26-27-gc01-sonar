@@ -38,3 +38,36 @@ class InvitationLinkResult:
     message: str
     guest_list: GuestList | None = None
     manual_copy_fallback: str | None = None
+
+
+class GuestRegistrationStatus(str, Enum):
+    """Estado de una inscripcion en lista dinamica de RRPP (US-012)."""
+
+    REGISTERED = "REGISTERED"
+    EXISTING = "EXISTING"
+    LIST_CLOSED = "LIST_CLOSED"
+    INVALID_LINK = "INVALID_LINK"
+    REJECTED_PII = "REJECTED_PII"
+    TIMEZONE_MISSING = "TIMEZONE_MISSING"
+
+
+@dataclass(frozen=True)
+class GuestListRegistration:
+    """Inscripcion sintetica de un asistente en una lista de RRPP (US-012)."""
+
+    qr_code: str
+    list_token: str
+    rrpp_synthetic_id: str
+    event_id: str
+    event_day: str
+    synthetic_identity: str
+    registered_at: datetime
+
+
+@dataclass(frozen=True)
+class RegistrationResult:
+    """Resultado de apuntarse a una lista con condiciones dinamicas (US-012)."""
+
+    status: GuestRegistrationStatus
+    message: str
+    registration: GuestListRegistration | None = None
