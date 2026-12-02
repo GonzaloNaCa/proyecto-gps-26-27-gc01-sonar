@@ -38,3 +38,65 @@ class InvitationLinkResult:
     message: str
     guest_list: GuestList | None = None
     manual_copy_fallback: str | None = None
+
+
+class GuestRegistrationStatus(str, Enum):
+    """Estado de una inscripcion en lista dinamica de RRPP (US-012)."""
+
+    REGISTERED = "REGISTERED"
+    EXISTING = "EXISTING"
+    LIST_CLOSED = "LIST_CLOSED"
+    INVALID_LINK = "INVALID_LINK"
+    REJECTED_PII = "REJECTED_PII"
+    TIMEZONE_MISSING = "TIMEZONE_MISSING"
+
+
+@dataclass(frozen=True)
+class GuestListRegistration:
+    """Inscripcion sintetica de un asistente en una lista de RRPP (US-012)."""
+
+    qr_code: str
+    list_token: str
+    rrpp_synthetic_id: str
+    event_id: str
+    event_day: str
+    synthetic_identity: str
+    registered_at: datetime
+
+
+@dataclass(frozen=True)
+class RegistrationResult:
+    """Resultado de apuntarse a una lista con condiciones dinamicas (US-012)."""
+
+    status: GuestRegistrationStatus
+    message: str
+    registration: GuestListRegistration | None = None
+
+
+class BoundaryPolicy(str, Enum):
+    """Regla aprobada para el instante exacto del limite horario (US-013)."""
+
+    INCLUSIVE = "INCLUSIVE"
+    EXCLUSIVE = "EXCLUSIVE"
+
+
+class GuestAccessStatus(str, Enum):
+    """Decision en puerta para un QR de lista de invitados (US-013)."""
+
+    VALID_IN_WINDOW = "Acceso Valido en Tramo"
+    OUT_OF_TIME = "Fuera de hora"
+    ALREADY_USED = "Referencia ya utilizada"
+    INVALID_QR = "Referencia invalida"
+    UNCONFIRMED_CONFIG = "Condicion no confirmada"
+
+
+@dataclass(frozen=True)
+class GuestAccessDecision:
+    """Resultado determinista de validar un QR de lista en puerta (US-013)."""
+
+    qr_code: str
+    status: GuestAccessStatus
+    icon: str
+    message: str
+    applied_price: float | None
+    admitted: bool
