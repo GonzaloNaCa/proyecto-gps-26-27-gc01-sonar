@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from nightshift.aforo.models import (
+    DoorEmergencyState,
+    EmergencyActionResult,
     ExitRecord,
     ExitResult,
     OccupancyAlertLevel,
@@ -16,6 +18,7 @@ from nightshift.aforo.models import (
     ScanResult,
     ScanStatus,
     SyntheticTicket,
+    UserRole,
 )
 
 _DEFAULT_HMAC_KEY = b"nightshift-synthetic-qr-key-v1"
@@ -313,3 +316,92 @@ class AforoService:
                 ExitRecord(request_id=req_id, recorded_at=ts)
                 for req_id, ts in self._confirmed_exits.items()
             ]
+
+
+    def get_emergency_state(self) -> DoorEmergencyState:
+        """Consulta el estado actual de cierre de emergencia de puertas (US-004)."""
+        with self._lock:
+            return self._build_emergency_state_unlocked()
+
+    def _build_emergency_state_unlocked(self) -> DoorEmergencyState:
+        if self._emergency_active:
+            return DoorEmergencyState(
+                active=True,
+                banner_text="Accesos Suspendidos",
+                banner_icon="emergency_lock",
+                camera_blocked=True,
+                confirmed_devices=self._confirmed_devices,
+                unconfirmed_devices=self._unconfirmed_devices,
+                updated_at=self._emergency_updated_at,
+            )
+        return DoorEmergencyState(
+            active=False,
+            banner_text="Accesos Operativos",
+            banner_icon="check_circle",
+            camera_blocked=False,
+            confirmed_devices=self._confirmed_devices,
+            unconfirmed_devices=self._unconfirmed_devices,
+            updated_at=self._emergency_updated_at,
+        )
+
+    def activate_emergency_closure(
+        self,
+        actor_role: UserRole,
+        double_confirmed: bool,
+        connected_devices: tuple[str, ...] = ("DOOR-01",),
+        offline_devices: tuple[str, ...] = (),
+        connection_ok: bool = True,
+        triggered_at: datetime | None = None,
+    ) -> EmergencyActionResult:
+        """Activa el cierre de puertas por emergencia tras doble confirmacion de Gerente (US-004)."""
+        now = triggered_at or datetime.now(timezone.utc)
+        with self._lock:
+            if actor_role != UserRole.GERENTE:
+                return EmergencyActionResult(
+                    success=False,
+                    message="Permiso denegado: solo el rol Gerente puede activar el cierre.",
+                    state=self._build_emergency_state_unlocked(),
+                )
+            if not double_confirmed:
+                return EmergencyActionResult(
+                    success=False,
+                    message="Confirmacion requerida: ¿Seguro que desea bloquear los accesos?",
+                    state=self._build_emergency_state_unlocked(),
+                )
+            if not connection_ok:
+                return EmergencyActionResult(
+                    success=False,
+                    message="Sin conexion: no se pudo confirmar el cierre de emergencia.",
+                    state=self._build_emergency_state_unlocked(),
+                )
+            self._emergency_active = True
+            self._confirmed_devices = tuple(connected_devices)
+            self._unconfirmed_devices = tuple(offline_devices)
+            self._emergency_updated_at = now
+            return EmergencyActionResult(
+                success=True,
+                message="Accesos Suspendidos: cierre de emergencia propagado.",
+                state=self._build_emergency_state_unlocked(),
+            )
+
+    def deactivate_emergency_closure(
+        self,
+        actor_role: UserRole,
+        reopened_at: datetime | None = None,
+    ) -> EmergencyActionResult:
+        """Revierte el cierre de emergencia exclusivamente por un Gerente (US-004)."""
+        now = reopened_at or datetime.now(timezone.utc)
+        with self._lock:
+            if actor_role != UserRole.GERENTE:
+                return EmergencyActionResult(
+                    success=False,
+                    message="Permiso denegado: solo el rol Gerente puede reanudar los accesos.",
+                    state=self._build_emergency_state_unlocked(),
+                )
+            self._emergency_active = False
+            self._emergency_updated_at = now
+            return EmergencyActionResult(
+                success=True,
+                message="Actividad normal reanudada.",
+                state=self._build_emergency_state_unlocked(),
+            )
