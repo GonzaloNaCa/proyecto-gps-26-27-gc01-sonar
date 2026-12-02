@@ -8,6 +8,8 @@ from nightshift.entradas.models import (
     PurchasedTicket,
     TicketEmailDelivery,
     TicketType,
+    TicketValidityReport,
+    TicketValidityState,
 )
 from nightshift.entradas.service import EntradasService
 
@@ -21,4 +23,6 @@ __all__ = [
     "PurchasedTicket",
     "TicketEmailDelivery",
     "TicketType",
+    "TicketValidityReport",
+    "TicketValidityState",
 ]
