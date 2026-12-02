@@ -100,3 +100,15 @@ class GuestAccessDecision:
     message: str
     applied_price: float | None
     admitted: bool
+
+
+@dataclass(frozen=True)
+class CommissionSummary:
+    """Resumen de rendimiento y comisiones simuladas de un RRPP (US-011)."""
+
+    rrpp_synthetic_id: str
+    attributed_registrations: int
+    validated_unique_attendees: int
+    approved_rate: float | None
+    simulated_commission: float | None
+    commission_status: str

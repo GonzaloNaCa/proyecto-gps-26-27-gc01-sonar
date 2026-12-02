@@ -14,6 +14,8 @@ from nightshift.entradas.models import (
     PurchasedTicket,
     TicketEmailDelivery,
     TicketType,
+    TicketValidityReport,
+    TicketValidityState,
 )
 
 _SYNTHETIC_PREFIX = "SYN-USR-"
@@ -267,3 +269,52 @@ class EntradasService:
             )
             self._email_deliveries[locator] = delivery
             return delivery
+
+
+    def mark_qr_used(self, qr_code: str) -> None:
+        """Sincroniza una entrada marcada como validada en puerta por US-001 (US-009)."""
+        with self._lock:
+            self._used_qrs.add(qr_code)
+
+    def check_ticket_validity(
+        self,
+        locator: str,
+        is_synced: bool = True,
+    ) -> TicketValidityReport:
+        """Consulta el estado de validez de una entrada por su localizador sintetico (US-009)."""
+        if not is_synced:
+            return TicketValidityReport(
+                locator=locator,
+                state=TicketValidityState.UNCONFIRMED,
+                icon="sync_problem",
+                message="Estado no confirmado por desincronizacion. Vuelva a consultar.",
+                can_retry=True,
+            )
+
+        with self._lock:
+            ticket = self._tickets_by_locator.get(locator)
+            if not isinstance(ticket, PurchasedTicket):
+                return TicketValidityReport(
+                    locator=locator,
+                    state=TicketValidityState.UNCONFIRMED,
+                    icon="help",
+                    message="Localizador no encontrado: no hay un estado confirmado.",
+                    can_retry=False,
+                )
+
+            if ticket.qr_code in self._used_qrs:
+                return TicketValidityReport(
+                    locator=locator,
+                    state=TicketValidityState.USED,
+                    icon="cancel",
+                    message="Ya Utilizada: esta entrada ya fue validada en puerta.",
+                    can_retry=False,
+                )
+
+            return TicketValidityReport(
+                locator=locator,
+                state=TicketValidityState.VALID,
+                icon="check_circle",
+                message="Valida: la entrada esta lista para su acceso en puerta.",
+                can_retry=False,
+            )

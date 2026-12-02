@@ -22,6 +22,7 @@ def _resolve_timezone(timezone_name: str) -> tzinfo | None:
 
 from nightshift.rrpp.models import (
     BoundaryPolicy,
+    CommissionSummary,
     GuestAccessDecision,
     GuestAccessStatus,
     GuestList,
@@ -295,3 +296,49 @@ class RRPPService:
                 applied_price=gl.fallback_price,
                 admitted=True,
             )
+
+
+    def register_attributed_purchase(self, rrpp_synthetic_id: str, qr_code: str) -> None:
+        """Asocia una entrada comprada (US-007) a un RRPP para trazabilidad (US-011)."""
+        with self._lock:
+            self._attributed_qrs[qr_code] = rrpp_synthetic_id
+
+    def record_door_validation(self, qr_code: str) -> bool:
+        """Registra reactivamente una validacion de puerta (US-001) sin duplicar asistentes (US-011)."""
+        with self._lock:
+            rrpp_id = self._attributed_qrs.get(qr_code)
+            if rrpp_id is None:
+                return False
+            self._validated_qrs_by_rrpp.setdefault(rrpp_id, set()).add(qr_code)
+            return True
+
+    def get_commission_summary(
+        self,
+        rrpp_synthetic_id: str,
+        approved_rate: float | None = None,
+    ) -> CommissionSummary:
+        """Calcula asistentes unicos validados y comision simulada del RRPP (US-011)."""
+        with self._lock:
+            attributed_count = sum(
+                1 for owner in self._attributed_qrs.values() if owner == rrpp_synthetic_id
+            )
+            validated_count = len(self._validated_qrs_by_rrpp.get(rrpp_synthetic_id, set()))
+
+        if approved_rate is None:
+            return CommissionSummary(
+                rrpp_synthetic_id=rrpp_synthetic_id,
+                attributed_registrations=attributed_count,
+                validated_unique_attendees=validated_count,
+                approved_rate=None,
+                simulated_commission=None,
+                commission_status="Pendiente de tarifa aprobada",
+            )
+
+        return CommissionSummary(
+            rrpp_synthetic_id=rrpp_synthetic_id,
+            attributed_registrations=attributed_count,
+            validated_unique_attendees=validated_count,
+            approved_rate=approved_rate,
+            simulated_commission=round(validated_count * approved_rate, 2),
+            commission_status="Calculada con tarifa configurada",
+        )
