@@ -71,3 +71,32 @@ class RegistrationResult:
     status: GuestRegistrationStatus
     message: str
     registration: GuestListRegistration | None = None
+
+
+class BoundaryPolicy(str, Enum):
+    """Regla aprobada para el instante exacto del limite horario (US-013)."""
+
+    INCLUSIVE = "INCLUSIVE"
+    EXCLUSIVE = "EXCLUSIVE"
+
+
+class GuestAccessStatus(str, Enum):
+    """Decision en puerta para un QR de lista de invitados (US-013)."""
+
+    VALID_IN_WINDOW = "Acceso Valido en Tramo"
+    OUT_OF_TIME = "Fuera de hora"
+    ALREADY_USED = "Referencia ya utilizada"
+    INVALID_QR = "Referencia invalida"
+    UNCONFIRMED_CONFIG = "Condicion no confirmada"
+
+
+@dataclass(frozen=True)
+class GuestAccessDecision:
+    """Resultado determinista de validar un QR de lista en puerta (US-013)."""
+
+    qr_code: str
+    status: GuestAccessStatus
+    icon: str
+    message: str
+    applied_price: float | None
+    admitted: bool

@@ -1,5 +1,8 @@
 """Modulo de Relaciones Publicas y listas (EP-003)."""
 from nightshift.rrpp.models import (
+    BoundaryPolicy,
+    GuestAccessDecision,
+    GuestAccessStatus,
     GuestList,
     GuestListRegistration,
     GuestRegistrationStatus,
@@ -11,6 +14,9 @@ from nightshift.rrpp.service import RRPPService
 
 __all__ = [
     "RRPPService",
+    "BoundaryPolicy",
+    "GuestAccessDecision",
+    "GuestAccessStatus",
     "GuestList",
     "GuestListRegistration",
     "GuestRegistrationStatus",
