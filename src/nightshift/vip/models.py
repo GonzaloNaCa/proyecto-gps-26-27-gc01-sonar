@@ -45,3 +45,34 @@ class TableReservationResult:
     success: bool
     message: str
     table: VipTable | None = None
+
+
+@dataclass(frozen=True)
+class BottleProduct:
+    """Producto sintetico del catalogo de bebidas VIP (US-015)."""
+
+    product_id: str
+    name: str
+    category: str
+    price: float
+
+
+@dataclass(frozen=True)
+class OrderLine:
+    """Linea de preseleccion de botella asociada a una mesa VIP (US-015)."""
+
+    product: BottleProduct
+    quantity: int
+    subtotal: float
+
+
+@dataclass(frozen=True)
+class BottleSelectionSummary:
+    """Resumen en tiempo real de botellas seleccionadas frente al minimo (US-015)."""
+
+    table_id: str
+    lines: tuple[OrderLine, ...]
+    total_amount: float
+    min_spend: float
+    meets_minimum: bool
+    remaining_to_minimum: float
