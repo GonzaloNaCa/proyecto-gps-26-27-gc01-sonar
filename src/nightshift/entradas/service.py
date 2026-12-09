@@ -171,26 +171,15 @@ class EntradasService:
                     can_retry=True,
                 )
 
-            attributed_token = (
-                rrpp_token
-                if rrpp_token and valid_rrpp_tokens and rrpp_token in valid_rrpp_tokens
-                else None
-            )
-            digest = hashlib.sha256(
-                f"{request_id}:{event_id}:{synthetic_identity}".encode("utf-8")
-            ).hexdigest()
-            locator = f"LOC-{digest[:8].upper()}"
-            qr_code = f"QR-TKT-{digest[8:20].upper()}"
-            price = event.vip_price if ticket_type == TicketType.VIP else event.general_price
-
+            locator, qr_code = self._ticket_codes(request_id, event_id, synthetic_identity)
             ticket = PurchasedTicket(
                 locator=locator,
                 qr_code=qr_code,
                 event_id=event_id,
                 synthetic_identity=synthetic_identity,
                 ticket_type=ticket_type,
-                price=price,
-                rrpp_token=attributed_token,
+                price=event.vip_price if ticket_type == TicketType.VIP else event.general_price,
+                rrpp_token=self._resolve_rrpp_attribution(rrpp_token, valid_rrpp_tokens),
                 created_at=now,
             )
             self._purchases_by_request[request_id] = ticket
@@ -201,6 +190,23 @@ class EntradasService:
                 ticket=ticket,
             )
 
+
+    @staticmethod
+    def _resolve_rrpp_attribution(
+        rrpp_token: str | None, valid_rrpp_tokens: set[str] | None
+    ) -> str | None:
+        """Conserva el token RRPP solo si es valido; si no, la compra es directa (US-007)."""
+        if rrpp_token and valid_rrpp_tokens and rrpp_token in valid_rrpp_tokens:
+            return rrpp_token
+        return None
+
+    @staticmethod
+    def _ticket_codes(request_id: str, event_id: str, synthetic_identity: str) -> tuple[str, str]:
+        """Genera localizador y QR deterministas a partir de la solicitud (US-007)."""
+        digest = hashlib.sha256(
+            f"{request_id}:{event_id}:{synthetic_identity}".encode("utf-8")
+        ).hexdigest()
+        return f"LOC-{digest[:8].upper()}", f"QR-TKT-{digest[8:20].upper()}"
 
     def set_mail_service_availability(self, available: bool) -> None:
         """Simula disponibilidad del servidor de correo de prueba (US-008)."""
