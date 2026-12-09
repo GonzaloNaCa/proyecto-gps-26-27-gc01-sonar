@@ -132,6 +132,7 @@ class EntradasService:
         event_id: str,
         synthetic_identity: str,
         ticket_type: TicketType,
+        *,
         rrpp_token: str | None = None,
         valid_rrpp_tokens: set[str] | None = None,
         simulate_failure: bool = False,
