@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from nightshift.entradas.models import (
@@ -27,6 +28,15 @@ def _is_synthetic_identity(identity: str) -> bool:
     return bool(identity) and identity.startswith(_SYNTHETIC_PREFIX) and "@" not in identity
 
 
+@dataclass
+class _ServiceSettings:
+    """Configuracion mutable de disponibilidad y buzon sintetico del servicio."""
+
+    test_mailbox: str
+    catalog_available: bool = True
+    mail_available: bool = True
+
+
 class EntradasService:
     """Gestiona cartelera sintetica, compras simuladas, envios y validez."""
 
@@ -40,9 +50,7 @@ class EntradasService:
         initial_events = self._default_synthetic_events() if events is None else events
         for event in initial_events:
             self._events[event.event_id] = event
-        self._catalog_available = True
-        self._test_mailbox = test_mailbox
-        self._mail_service_available = True
+        self._settings = _ServiceSettings(test_mailbox=test_mailbox)
         self._purchases_by_request: dict[str, object] = {}
         self._tickets_by_locator: dict[str, object] = {}
         self._used_qrs: set[str] = set()
@@ -74,7 +82,7 @@ class EntradasService:
     def set_catalog_availability(self, available: bool) -> None:
         """Simula disponibilidad del catalogo de eventos (US-006)."""
         with self._lock:
-            self._catalog_available = available
+            self._settings.catalog_available = available
 
     def set_event_availability(self, event_id: str, available: bool) -> None:
         """Actualiza si un evento esta disponible para reserva (US-006/US-007)."""
@@ -98,7 +106,7 @@ class EntradasService:
         """Devuelve eventos futuros ordenados cronologicamente por fecha mas proxima (US-006)."""
         now = reference_time or datetime.now(timezone.utc)
         with self._lock:
-            if not self._catalog_available:
+            if not self._settings.catalog_available:
                 return EventCatalogResponse(
                     events=(),
                     status="UNAVAILABLE",
@@ -211,7 +219,7 @@ class EntradasService:
     def set_mail_service_availability(self, available: bool) -> None:
         """Simula disponibilidad del servidor de correo de prueba (US-008)."""
         with self._lock:
-            self._mail_service_available = available
+            self._settings.mail_available = available
 
     def send_ticket_email(
         self,
@@ -219,7 +227,7 @@ class EntradasService:
         target_mailbox: str | None = None,
     ) -> TicketEmailDelivery:
         """Envia la entrada confirmada unicamente al buzon sintetico configurado (US-008)."""
-        recipient = target_mailbox or self._test_mailbox
+        recipient = target_mailbox or self._settings.test_mailbox
         with self._lock:
             ticket = self._tickets_by_locator.get(locator)
             if not isinstance(ticket, PurchasedTicket):
@@ -233,7 +241,7 @@ class EntradasService:
                     message="No existe una reserva confirmada para ese localizador.",
                 )
 
-            if recipient != self._test_mailbox:
+            if recipient != self._settings.test_mailbox:
                 return TicketEmailDelivery(
                     locator=locator,
                     recipient_mailbox=recipient,
@@ -254,10 +262,10 @@ class EntradasService:
                 f"Tipo: {ticket.ticket_type.value} | Localizador: {ticket.locator}"
             )
 
-            if not self._mail_service_available:
+            if not self._settings.mail_available:
                 return TicketEmailDelivery(
                     locator=locator,
-                    recipient_mailbox=self._test_mailbox,
+                    recipient_mailbox=self._settings.test_mailbox,
                     subject=subject,
                     body_summary=body,
                     qr_payload=ticket.qr_code,
@@ -270,7 +278,7 @@ class EntradasService:
 
             delivery = TicketEmailDelivery(
                 locator=locator,
-                recipient_mailbox=self._test_mailbox,
+                recipient_mailbox=self._settings.test_mailbox,
                 subject=subject,
                 body_summary=body,
                 qr_payload=ticket.qr_code,
